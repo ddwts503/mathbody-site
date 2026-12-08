@@ -41,16 +41,121 @@
   <section id="overview">
     <div class="wrap">
       <h2>これまでとの違い</h2>
+      <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+        <marker id="ah-pull" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#d85a30" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+        <marker id="ah-push" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#2f7fd0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+        <marker id="ah-blood" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#c23b3a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+        <marker id="ah-lymph" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#639922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+        <marker id="ah-small" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5a9be0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      </defs></svg>
+
       <div class="shift">
         <div class="shift-old">
-          <h3>これまでの考え方</h3>
+          <h3>これまで：引っ張る力</h3>
+          <svg class="fig-svg" viewBox="0 0 380 90" role="img" aria-label="筋が縮んで両端の骨を引き寄せる図">
+            <rect class="bone" x="40" y="20" width="26" height="50" rx="4"/>
+            <rect class="bone" x="314" y="20" width="26" height="50" rx="4"/>
+            <ellipse class="muscle" cx="190" cy="45" rx="122" ry="16"/>
+            <line x1="100" y1="45" x2="150" y2="45" stroke="#d85a30" stroke-width="2" marker-end="url(#ah-pull)"/>
+            <line x1="280" y1="45" x2="230" y2="45" stroke="#d85a30" stroke-width="2" marker-end="url(#ah-pull)"/>
+          </svg>
           <p>筋肉は縮んで骨を引っ張る力で身体を動かしている。</p>
         </div>
         <div class="shift-arrow" aria-hidden="true">↓</div>
         <div class="shift-new">
-          <h3>圧力を利用した新しい考え</h3>
+          <h3>新しい考え：引っ張る力＜押し出す力</h3>
+          <svg class="fig-svg" viewBox="0 0 380 120" role="img" aria-label="小さな引っ張る力と、大きな押し出す力が同時に働く図">
+            <rect class="bone" x="40" y="20" width="26" height="50" rx="4"/>
+            <rect class="bone" x="314" y="20" width="26" height="50" rx="4"/>
+            <ellipse class="fluid" cx="190" cy="45" rx="122" ry="30"/>
+            <line x1="170" y1="38" x2="90" y2="38" stroke="#2f7fd0" stroke-width="3.5" marker-end="url(#ah-push)"/>
+            <line x1="210" y1="38" x2="290" y2="38" stroke="#2f7fd0" stroke-width="3.5" marker-end="url(#ah-push)"/>
+            <line x1="100" y1="58" x2="130" y2="58" stroke="#d85a30" stroke-width="1" marker-end="url(#ah-pull)"/>
+            <line x1="280" y1="58" x2="250" y2="58" stroke="#d85a30" stroke-width="1" marker-end="url(#ah-pull)"/>
+            <line x1="60" y1="102" x2="90" y2="102" stroke="#d85a30" stroke-width="1"/>
+            <text x="98" y="106">引っ張る力</text>
+            <line x1="200" y1="102" x2="230" y2="102" stroke="#2f7fd0" stroke-width="3.5"/>
+            <text x="238" y="106">押し出す力</text>
+          </svg>
           <p>筋肉が縮んで骨を引っ張る力にくわえ、筋肉の膨らみと筋膜の張力が生む圧力が、互いに押し出す力（斥力）として大きく働いている。</p>
-          <p>さらに、身体を動かすたびに起こる圧力の上下が、組織液の循環の動力ポンプになっている。</p>
+          <svg class="fig-svg fig-steps" viewBox="0 0 380 410" role="img" aria-label="牽引で内圧が上がり、筋膜に弾性エネルギーが貯まり、開放されて押し出す力になる3段階の図" style="margin-top:20px">
+            <text class="fig-h" x="190" y="24" text-anchor="middle">① 牽引で内圧が上がる</text>
+            <rect class="bone" x="40" y="44" width="26" height="50" rx="4"/>
+            <rect class="bone" x="314" y="44" width="26" height="50" rx="4"/>
+            <ellipse class="fluid" cx="190" cy="69" rx="122" ry="22"/>
+            <line x1="96" y1="69" x2="136" y2="69" stroke="#d85a30" stroke-width="2" marker-end="url(#ah-pull)"/>
+            <line x1="284" y1="69" x2="244" y2="69" stroke="#d85a30" stroke-width="2" marker-end="url(#ah-pull)"/>
+            <text x="190" y="73" text-anchor="middle">内圧↑</text>
+            <text class="fig-h" x="190" y="154" text-anchor="middle">② 弾性エネルギーを貯める</text>
+            <rect class="bone" x="40" y="174" width="26" height="50" rx="4"/>
+            <rect class="bone" x="314" y="174" width="26" height="50" rx="4"/>
+            <ellipse class="fluid" cx="190" cy="199" rx="122" ry="30"/>
+            <ellipse cx="190" cy="199" rx="122" ry="30" fill="none" stroke="#ba7517" stroke-width="3" stroke-dasharray="7 4"/>
+            <text x="190" y="203" text-anchor="middle">筋膜の張力に貯蔵</text>
+            <text class="fig-h" x="190" y="284" text-anchor="middle">③ 開放で押し出す力になる</text>
+            <rect class="bone" x="28" y="304" width="26" height="50" rx="4"/>
+            <rect class="bone" x="326" y="304" width="26" height="50" rx="4"/>
+            <ellipse class="fluid" cx="190" cy="329" rx="134" ry="30"/>
+            <line x1="170" y1="329" x2="84" y2="329" stroke="#2f7fd0" stroke-width="3.5" marker-end="url(#ah-push)"/>
+            <line x1="210" y1="329" x2="296" y2="329" stroke="#2f7fd0" stroke-width="3.5" marker-end="url(#ah-push)"/>
+            <line x1="40" y1="390" x2="62" y2="390" stroke="#d85a30" stroke-width="2"/>
+            <text x="68" y="394">牽引</text>
+            <line x1="110" y1="390" x2="132" y2="390" stroke="#ba7517" stroke-width="3" stroke-dasharray="7 4"/>
+            <text x="138" y="394">弾性エネルギー</text>
+            <line x1="240" y1="390" x2="262" y2="390" stroke="#2f7fd0" stroke-width="3.5"/>
+            <text x="268" y="394">押し出す力</text>
+          </svg>
+          <a class="more-link" href="research/tip.html#traction">🔗 さらに詳しく：牽引による圧力上昇と弾性エネルギーの貯蔵と開放 →</a>
+        </div>
+      </div>
+
+      <div class="shift">
+        <div class="shift-old">
+          <h3>これまで：血流＋少ないリンパ液</h3>
+          <svg class="fig-svg" viewBox="0 0 380 76" role="img" aria-label="血管内の血流に細いリンパ管が並走し、そのあいだにわずかな間質液の流れがある図">
+            <rect class="vessel" x="40" y="10" width="300" height="24" rx="12"/>
+            <line x1="80" y1="22" x2="300" y2="22" stroke="#c23b3a" stroke-width="2.5" marker-end="url(#ah-blood)"/>
+            <line x1="110" y1="38" x2="120" y2="56" stroke="#5a9be0" stroke-width="1.5" marker-end="url(#ah-small)"/>
+            <line x1="190" y1="38" x2="200" y2="56" stroke="#5a9be0" stroke-width="1.5" marker-end="url(#ah-small)"/>
+            <line x1="270" y1="38" x2="280" y2="56" stroke="#5a9be0" stroke-width="1.5" marker-end="url(#ah-small)"/>
+            <rect class="lymph" x="40" y="62" width="300" height="6" rx="3"/>
+            <line x1="80" y1="65" x2="300" y2="65" stroke="#3b6d11" stroke-width="1" marker-end="url(#ah-lymph)"/>
+          </svg>
+          <p>心臓が送り出す血液の流れ（血流）が身体の循環の主役で、リンパ液はわずか。</p>
+        </div>
+        <div class="shift-arrow" aria-hidden="true">↓</div>
+        <div class="shift-new">
+          <h3>新しい考え：少ない血流＋大量の間質液</h3>
+          <svg class="fig-svg" viewBox="0 0 380 266" role="img" aria-label="細い血管のまわりの筋膜コンパートメントを大量の間質液が巡り、戻れない物がリンパ・真皮へ回収される図">
+            <rect class="fluid" x="40" y="10" width="300" height="160" rx="16"/>
+            <text x="190" y="30" text-anchor="middle">筋膜コンパートメント（間質液）</text>
+            <g stroke="#5a9be0" stroke-width="1.5">
+              <line x1="55" y1="54" x2="78" y2="45" marker-end="url(#ah-small)"/>
+              <line x1="58" y1="132" x2="80" y2="144" marker-end="url(#ah-small)"/>
+              <line x1="150" y1="86" x2="172" y2="77" marker-end="url(#ah-small)"/>
+              <line x1="206" y1="77" x2="228" y2="86" marker-end="url(#ah-small)"/>
+              <line x1="108" y1="146" x2="132" y2="139" marker-end="url(#ah-small)"/>
+              <line x1="168" y1="151" x2="192" y2="143" marker-end="url(#ah-small)"/>
+              <line x1="226" y1="140" x2="250" y2="149" marker-end="url(#ah-small)"/>
+              <line x1="302" y1="42" x2="324" y2="54" marker-end="url(#ah-small)"/>
+              <line x1="306" y1="96" x2="328" y2="87" marker-end="url(#ah-small)"/>
+            </g>
+            <rect class="vessel" x="60" y="108" width="260" height="12" rx="6"/>
+            <line x1="80" y1="114" x2="130" y2="114" stroke="#c23b3a" stroke-width="1" marker-end="url(#ah-blood)"/>
+            <path d="M120 106 L120 64 Q190 36 260 64 L260 104" fill="none" stroke="#2f7fd0" stroke-width="3.5" marker-end="url(#ah-push)"/>
+            <text x="108" y="89" text-anchor="end">出る</text>
+            <text x="272" y="89">戻る</text>
+            <line x1="300" y1="126" x2="300" y2="196" stroke="#639922" stroke-width="3.5" marker-end="url(#ah-lymph)"/>
+            <rect class="lymph" x="200" y="204" width="160" height="26" rx="4"/>
+            <text class="gtxt" x="280" y="221" text-anchor="middle">戻れない物はリンパ・真皮へ</text>
+            <line x1="40" y1="252" x2="66" y2="252" stroke="#c23b3a" stroke-width="1"/>
+            <text x="72" y="256">血流</text>
+            <line x1="112" y1="252" x2="138" y2="252" stroke="#2f7fd0" stroke-width="3.5"/>
+            <text x="144" y="256">血管外循環</text>
+            <line x1="216" y1="252" x2="242" y2="252" stroke="#639922" stroke-width="3.5"/>
+            <text x="248" y="256">リンパ（回収路）</text>
+          </svg>
+          <p>身体を動かすたびに起こる圧力の上下が、組織液の循環の動力ポンプになっている。細い血流のまわりを大量の間質液が巡り、血管に戻れない物はリンパ・真皮へ回収される。</p>
         </div>
       </div>
     </div>

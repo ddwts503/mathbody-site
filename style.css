@@ -218,3 +218,19 @@ p.diff-one { max-width: 46em; margin: 0; padding: 20px 24px; font-size: 18px; fo
 .shift-arrow { text-align: center; font-size: 22px; color: var(--teal); line-height: 1; }
 .shift-new { padding: 20px 24px; background: linear-gradient(135deg, var(--t1), var(--t2)); border-radius: 14px; font-size: 17px; font-weight: 600; line-height: 1.9; }
 .shift-new h3 { color: var(--teal); }
+.shift + .shift { margin-top: 32px; }
+
+/* overview figures */
+.fig-svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 12px 0 10px; }
+.fig-svg text { font: 400 12px "Noto Sans JP", "Hiragino Sans", sans-serif; fill: var(--muted); }
+.fig-svg .gtxt { fill: light-dark(#27500a, #c0dd97); }
+.fig-svg rect, .fig-svg ellipse { stroke-width: .75; }
+.fig-svg .bone { fill: light-dark(#d3d1c7, #444441); stroke: light-dark(#888780, #b4b2a9); }
+.fig-svg .muscle { fill: light-dark(#fae5dc, #4a2a1f); stroke: #d85a30; }
+.fig-svg .fluid { fill: light-dark(#e6f1fb, #14304d); stroke: light-dark(#378add, #85b7eb); }
+.fig-svg .vessel { fill: light-dark(#fcebeb, #501313); stroke: #e24b4a; }
+.fig-svg .lymph { fill: light-dark(#eaf3de, #27500a); stroke: #639922; }
+.fig-svg .fig-h { font-size: 14px; font-weight: 600; fill: var(--text); }
+.fig-svg.fig-steps { max-width: 480px; }
+a.more-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
+a.more-link:hover { text-decoration: underline; }
