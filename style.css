@@ -206,4 +206,4 @@ ul.diff { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10p
 ul.diff li { position: relative; padding: 14px 18px 14px 44px; background: linear-gradient(135deg, var(--t1), var(--t2)); border-radius: 12px; font-weight: 600; }
 ul.diff li::before { content: ""; position: absolute; left: 18px; top: 23px; width: 10px; height: 10px; border-radius: 50%; background: var(--coral); }
 p.diff-one { max-width: 46em; margin: 0; padding: 20px 24px; font-size: 18px; font-weight: 600; line-height: 1.9; background: linear-gradient(135deg, var(--t1), var(--t2)); border-left: 5px solid var(--coral); border-radius: 0 14px 14px 0; }
-.diff-one { font-size: 18px; line-height: 2; font-weight: 600; max-width: 40em; padding: 22px 26px; background: linear-gradient(135deg, var(--t1), var(--t2)); border-left: 4px solid var(--coral); border-radius: 0 14px 14px 0; margin: 0; }
+.diff-one { font-size: 18px; line-height: 2; font-weight: 600; max-width: 40em; padding: 22px 26px; background: linear-gradient(135deg, var(--t1), var(--t2)); border-radius: 14px; margin: 0; }
