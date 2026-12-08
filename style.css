@@ -182,7 +182,7 @@ ul.vis li::before { content: ""; position: absolute; left: 18px; top: 22px; widt
 
 .topic .paper-title { font-size: 15px; line-height: 1.9; }
 .topic .paper-title a { font-weight: 600; }
-.point p { font-size: 18px; max-width: 40em; padding: 18px 22px; border-left: 4px solid var(--coral); background: var(--surface); border-radius: 0 12px 12px 0; margin: 0; }
+.point p { font-size: 18px; max-width: 40em; padding: 18px 22px; background: var(--surface); border-radius: 12px; margin: 0; }
 
 /* overview: old vs new */
 .compare { display: grid; gap: 10px; margin-top: 8px; }
@@ -205,5 +205,16 @@ section:nth-of-type(even) .compare-row .old { background: var(--bg); }
 ul.diff { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; max-width: 46em; }
 ul.diff li { position: relative; padding: 14px 18px 14px 44px; background: linear-gradient(135deg, var(--t1), var(--t2)); border-radius: 12px; font-weight: 600; }
 ul.diff li::before { content: ""; position: absolute; left: 18px; top: 23px; width: 10px; height: 10px; border-radius: 50%; background: var(--coral); }
-p.diff-one { max-width: 46em; margin: 0; padding: 20px 24px; font-size: 18px; font-weight: 600; line-height: 1.9; background: linear-gradient(135deg, var(--t1), var(--t2)); border-left: 5px solid var(--coral); border-radius: 0 14px 14px 0; }
+p.diff-one { max-width: 46em; margin: 0; padding: 20px 24px; font-size: 18px; font-weight: 600; line-height: 1.9; background: linear-gradient(135deg, var(--t1), var(--t2)); border-radius: 14px; }
 .diff-one { font-size: 18px; line-height: 2; font-weight: 600; max-width: 40em; padding: 22px 26px; background: linear-gradient(135deg, var(--t1), var(--t2)); border-radius: 14px; margin: 0; }
+
+/* overview: old way -> new way */
+.shift { display: grid; gap: 10px; max-width: 46em; }
+.shift h3 { font-size: 15px; margin: 0 0 6px; }
+.shift p { margin: 0; max-width: none; }
+.shift p + p { margin-top: 8px; }
+.shift-old { padding: 18px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--muted); }
+.shift-old h3 { color: var(--muted); }
+.shift-arrow { text-align: center; font-size: 22px; color: var(--teal); line-height: 1; }
+.shift-new { padding: 20px 24px; background: linear-gradient(135deg, var(--t1), var(--t2)); border-radius: 14px; font-size: 17px; font-weight: 600; line-height: 1.9; }
+.shift-new h3 { color: var(--teal); }
