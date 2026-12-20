@@ -241,3 +241,7 @@ a.more-link:hover { text-decoration: underline; }
 .photo-fig figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
 .shift + .shift { margin-top: 18px; }
 .shift-img { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; margin: 8px 0 12px; }
+.video { position: relative; max-width: 760px; aspect-ratio: 16 / 9; margin: 22px 0 8px; border-radius: 12px; overflow: hidden; background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-cap { font-size: 14px; color: var(--muted); }
+.more-link + .more-link { margin-left: 0; display: block; margin-top: 6px; }
