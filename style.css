@@ -234,3 +234,8 @@ p.diff-one { max-width: 46em; margin: 0; padding: 20px 24px; font-size: 18px; fo
 .fig-svg.fig-steps { max-width: 480px; }
 a.more-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
 a.more-link:hover { text-decoration: underline; }
+
+/* photo figure in detail pages */
+.photo-fig { margin: 16px 0 22px; max-width: 760px; }
+.photo-fig img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.photo-fig figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
