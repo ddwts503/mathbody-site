@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>屈筋テーブル</title>
+<meta name="claude:search" content="屈筋テーブルの携帯アプリ。4本足の立体テーブルを指で回し、のび、お座り、ブルブル、ジャンプ、跳ね回るのボタンで犬のように動かす。しくみの画面では収縮の強さと重りを変えて、引くだけ、内圧だけ、収縮して内圧が上がる場合を比べられる。解説動画も見られる。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a3539">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="屈筋テーブル"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f4a4f;--deep:#0a3539;--key:#1b5d62;--ink:#f4faf8;--soft:#b9d6d3;--wood:#e0b277}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--deep);color:var(--ink);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#stage{position:relative;flex:1 1 0;min-height:180px;overflow:hidden;background:var(--bg)}
+#stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+header{position:absolute;left:18px;right:18px;top:14px;pointer-events:none;z-index:2}
+h1{margin:0;font-weight:900;font-size:32px;line-height:1.1}#state{margin:4px 0 0;color:var(--soft)}
+.tag{position:absolute;left:0;top:0;font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;background:var(--deep);white-space:nowrap;pointer-events:none}.tag.m{background:#b81c12}
+body:not([data-tab=how]) .tag{visibility:hidden}
+#model{position:absolute;right:12px;top:10px;z-index:3;display:flex;gap:4px}#model button{min-height:44px;font-size:15px;padding:0 12px}body[data-tab=movie] #model{display:none}
+#stage #animal{position:absolute;right:12px;bottom:12px;z-index:3;min-height:44px;font-size:15px;padding:0 14px}body[data-tab=movie] #stage #animal,body[data-tab=ask] #stage #animal{display:none}
+#panel{flex:0 0 auto;height:min(318px,47%);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 16px}
+nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #1b5d62;padding:0 8px env(safe-area-inset-bottom,0px)}
+nav button{background:none;border-radius:0;color:var(--soft);min-height:52px}nav button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 4px var(--wood)}
+button{font:inherit;font-weight:700;min-height:46px;padding:0 10px;border:0;border-radius:8px;background:var(--key);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.25)}button[aria-pressed=true]{background:var(--wood);color:#2b1a08}button.go{background:var(--ink);color:var(--deep)}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.g{display:grid;gap:8px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g6 button{padding:0}
+#acts{grid-template-columns:repeat(6,minmax(0,1fr))}#acts button{grid-column:span 2;min-height:54px;font-size:17px}#acts button:nth-child(n+4){grid-column:span 3}
+h2{font-size:15px;margin:16px 0 6px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}h2:first-child{margin-top:0}h2 output{font-size:24px;font-weight:900;line-height:1}
+#mets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;font-size:14px}#mets i{display:block;height:12px;border-radius:6px;background:var(--key);overflow:hidden}#mets b{display:block;height:100%}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--wood);touch-action:pan-y}
+figure{margin:16px 0 0;background:#8cc4c3;border-radius:10px;padding:10px}svg{display:block;width:100%;max-width:400px;margin:auto}svg text{fill:#0a2b2e;font-size:14px;font-weight:700}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 4px;color:#0a2b2e;text-align:center}dt{font-size:13px;font-weight:700}dd{margin:0;font-size:20px;font-weight:900;line-height:1.2}
+small{display:block;font-size:13px;color:var(--soft);margin-top:10px}figure small{color:#0a2b2e;text-align:center;margin:0}
+#askf{display:flex;gap:8px}#askf input{flex:1;font:inherit;min-height:46px;padding:0 12px;border:0;border-radius:8px;background:var(--ink);color:#0a2b2e;user-select:text;-webkit-user-select:text}#askf button{min-width:64px}
+#log article{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg);user-select:text;-webkit-user-select:text}#log h3{margin:0 0 4px;font-size:15px;color:var(--wood)}#log p{margin:0 0 6px}#log ul{margin:0 0 8px;padding-left:1.2em}#log button{width:100%;margin-top:4px}#chips button{font-size:14px;line-height:1.3;padding:6px 8px}
+.lead{margin:0 0 10px;font-size:15px}.jr{padding:8px 10px;border-radius:8px;background:var(--bg);margin-bottom:6px;font-size:14px}.jr.on{outline:2px solid var(--wood);outline-offset:-2px}.jr b{display:flex;justify-content:space-between}.jr div{display:grid;grid-template-columns:3.2em 1fr 4em;gap:8px;align-items:center}.jr i{height:10px;border-radius:5px;background:var(--deep);overflow:hidden}.jr u{display:block;height:100%;background:#e2493a}.jr strong{text-align:right}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#000}
+body[data-tab=movie] #panel,body[data-tab=ask] #panel{height:62%}
+@media(min-width:760px),(orientation:landscape) and (max-height:520px){body{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) min(380px,46%)}#stage{grid-row:1/3}#panel,body[data-tab=movie] #panel,body[data-tab=ask] #panel{height:auto}}
+@media(max-width:350px){button{font-size:15px;padding:0 6px}#acts button{font-size:16px}}
+</style></head><body data-tab="how">
+<div id="stage"><div id="model" role="group" aria-label="モデル"><button id="k_flex">屈筋</button><button id="k_ext">伸筋</button></div><button id="animal">頭としっぽをつける</button><header><h1 id="ttl">屈筋テーブル</h1><p id="state" aria-live="polite">3Dを読み込んでいます</p></header></div>
+<main id="panel">
+<section id="t_move"><div class="g" id="acts"></div><h2 id="mhead">屈筋の収縮</h2><div id="mets"></div><small>動きはイメージです</small></section>
+<section id="t_how" hidden>
+<div class="g g2" id="gflex"><button id="mpull">引くだけ</button><button id="monly">内圧だけ</button><button id="mpress" style="grid-column:span 2">収縮して内圧が上がる</button></div>
+<div class="g" id="gext" hidden><button id="mext">伸筋だけ</button><button id="mco">伸筋と屈筋が一緒に収縮（内圧なし）</button></div>
+<h2><label for="pres" id="plab">中身の収縮</label><output id="pv" for="pres"></output></h2><input id="pres" type="range" min="0" max="100" value="100">
+<div class="g g2"><button class="go" id="up">収縮させる</button><button id="down">力を抜く</button></div>
+<h2>上にのせる重り（1個6kg）</h2><div class="g g6" id="loads"></div>
+<small>テーブル20kg、脚70cm、筋肉が引く力は1本700Nで計算</small>
+<h2 id="glab">1本だけ力を抜く</h2><div class="g g2" id="legs"></div>
+<div class="g g2" style="margin-top:8px"><button id="xray" aria-pressed="false">木を透かす</button></div>
+<figure><svg id="cut" viewBox="0 0 360 292" role="img" aria-label="前足の拡大図。関節のまわりの筋肉と腱"></svg>
+<dl><div><dt id="d1"></dt><dd id="r1"></dd></div><div><dt id="d2"></dt><dd id="r2"></dd></div><div><dt id="d3"></dt><dd id="r3"></dd></div><div><dt id="d4"></dt><dd id="r4"></dd></div></dl><small id="hyp"></small></figure>
+<h2>関節を押す力の比較（脚1本）</h2><p class="lead">内圧で立つと、関節を押す力は大きく減ります。ゼロにはならず、体の重さと腱の力は残ります。</p><div id="jt"></div><small>いまの重りで、しゃがんだ所から100%で縮めて止まった所の値。袋が筋肉の力を受け止めるという仮定で計算し、内圧が関節を引き離す向きの力は入れていません</small></section>
+<section id="t_ask" hidden><form id="askf"><input id="askq" type="text" maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="質問" placeholder="例：伸筋は重り2個で立てる？"><button class="go">聞く</button></form>
+<div id="log" aria-live="polite"></div><h2>質問の例</h2><div class="g g2" id="chips"></div><small>決まった説明と、その場の計算で答えます（AIではありません）。数値は説明用の仮の値</small></section>
+<section id="t_movie" hidden><h2>しくみの解説（3分2秒）</h2><video id="v1" src="mechanism.mp4" poster="mechanism.jpg" controls playsinline preload="none"></video><h2>関節の負担（2分17秒）</h2><video id="v3" src="joint.mp4?2" poster="joint.jpg?2" controls playsinline preload="none"></video><h2>犬のように動く（51秒）</h2><video id="v2" src="dog.mp4" poster="dog.jpg" controls playsinline preload="none"></video></section>
+</main>
+<nav role="tablist"><button role="tab" id="n_how" aria-controls="t_how">しくみ</button><button role="tab" id="n_movie" aria-controls="t_movie">動画</button><button role="tab" id="n_move" aria-controls="t_move">動き</button><button role="tab" id="n_ask" aria-controls="t_ask">質問</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+
+const $=i=>document.getElementById(i), L=1.4, X=1.5, Z=.8, rad=Math.PI/180;
+const PMIN=15*rad, PMAX=90*rad, H=f=>L*Math.sin(f), HMIN=H(PMIN), HMAX=H(PMAX), STR=5.2;
+const KGT=20,KGW=6,FN=700,UM=.5,NU=49; // テーブルkg 重り1個kg 筋肉1本のN
+const PULL=FN/NU, TEN=1.5, SHORT=.25, STRETCH=.04;
+const  S={mode:'press',p:80,load:0,off:[0,0,0,0],animal:false,xray:false};
+const names=['左の前足','右の前足','左の後ろ足','右の後ろ足'];
+const legs=[[1,-1],[1,1],[-1,-1],[-1,1]].map(([a,b])=>({x:a*X,z:b*Z,dir:-a,p:0,phi:PMIN}));
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phiOf=h=>Math.asin(Math.min(1,Math.max(HMIN*.9,h)/L));
+// 力学: 内圧×体積の増え方 = 関節を開く力。y=高さ a=前後の傾き b=左右の傾き
+const q={y:HMIN,a:0,b:0,vy:0,va:0,vb:0};
+function step(dt){
+  const W=(KGT+KGW*S.load)*9.8/NU, m=W/(9.8/UM), Ia=m*X*X*.6, Ib=m*Z*Z*.8;
+  let F=-W,Ta=0,Tb=0;
+  legs.forEach((l,i)=>{
+    const t=S.off[i]?0:S.p/100; l.p+=(t-l.p)*Math.min(1,dt*2.2);
+    const h=q.y+l.x*q.a+l.z*q.b, v=q.vy+l.x*q.va+l.z*q.vb; let f=0;
+    if(h<HMAX+.003){const g=phiOf(h);
+      const e=g/PMAX,o=e>.999?2/Math.PI:(1-e)/Math.cos(g);
+      f=(isE()?Math.max(-1.5,PULL*l.p*(eslope(g)*fv(eslope(g),g,v)-(S.mode==='co'?slope(g)*fv(-slope(g),g,v):0))/(L*Math.max(.08,Math.cos(g)))):S.mode==='pull'?Math.max(-1.5,-PULL*l.p*slope(g)*fv(-slope(g),g,v)/(L*Math.max(.08,Math.cos(g)))):KS*(STR*l.p*o*(1-.5*e)+TEN*con(l)*PUL/(L*Math.max(.35,Math.cos(g))))*(S.mode==='press'?fv(KS*ptq(g)/PULL,g,v,VF):1))*Math.min(1,(HMAX+.003-h)/.003)-1.3*v;
+      if(h<HMIN)f+=90*(HMIN-h);
+      f=Math.max(0,f)}
+    F+=f;Ta+=f*l.x;Tb+=f*l.z});
+  q.vy+=F/m*dt;q.va+=Ta/Ia*dt;q.vb+=Tb/Ib*dt;
+  q.y+=q.vy*dt;q.a+=q.va*dt;q.b+=q.vb*dt}
+// 屈筋(2関節筋)の形。座標は付け根の関節が原点、x=テーブルの内側、y=上
+// 筋腹: テーブル下面の関節近く → 脚の内側をまっすぐ下る筒。 腱: 足首を回り、足の裏を通ってつま先へ
+const con=l=>S.mode==='only'?0:l.p; // 中身の収縮(内圧だけの時は縮まない)
+const nrm=(x,y)=>{const d=Math.hypot(x,y)||1;return[x/d,y/d]}, dot=(a,b)=>a[0]*b[0]+a[1]*b[1], add2=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+const GT=.1, GL=.07, AT=.25, PUL=.15, SOLE=.2, TOE=-.5;
+const prof=t=>t<.5?.8+.2*Math.sin(Math.PI*Math.max(0,t)):.2+.8*(1-Math.pow((t-.5)*2,2.4));
+// 袋の中で縮む筋肉: 長さがSHORTぶん縮み、体積を保つので太くなる。返り値は袋の中の位置tと太さ
+const core=(k,p,R)=>{const c=.47,w=.45*(1-SHORT*p),t=c-w+2*w*k;return[t,Math.min(.112/Math.sqrt(1-SHORT*p)*Math.pow(Math.max(0,Math.sin(Math.PI*k)),.4),.9*R*prof(t))]};
+function flexor(u1,u2,p,c0=p,r=0){const cr=Math.cos(r),sr=Math.sin(r);
+  const co=dot(u1,u2),si=Math.max(.1,Math.sqrt(1-co*co)),n1=nrm(u2[0]-co*u1[0],u2[1]-co*u1[1]),n2=nrm(u1[0]-co*u2[0],u1[1]-co*u2[1]);
+  const V=add2([0,0],u1,(GL-GT*co)/si).map((v,k)=>v-n1[k]*GT),A=add2(V,u1,AT),K=[u2[0]*L,u2[1]*L],C=add2(add2([0,0],u2,.98-STRETCH*1.25*c0),n2,GL+.09);
+  const T=nrm(C[0]-A[0],C[1]-A[1]),len=Math.hypot(C[0]-A[0],C[1]-A[1]),N=dot([T[1],-T[0]],n2)<0?[T[1],-T[0]]:[-T[1],T[0]],R=.12+.035*p;
+  const at=(t,h)=>{let q=add2(add2(A,T,len*t),N,h);
+    for(const n of[n2,n1]){const d=dot([q[0]-V[0],q[1]-V[1]],n);if(d<0)q=add2(q,n,-d)}return q};
+  const c=[C[0]-K[0],C[1]-K[1]],a0=Math.atan2(c[1],c[0])-Math.acos(Math.min(1,PUL/Math.hypot(...c))),a1=-Math.PI/2+r,te=[at(.9,0)];
+  for(let i=0;i<=20;i++){const a=a0+(a1-a0)*i/20;te.push([K[0]+PUL*Math.cos(a),K[1]+PUL*Math.sin(a)])}
+  for(let i=1;i<=4;i++)te.push([K[0]+TOE*i/4*cr+PUL*sr,K[1]+TOE*i/4*sr-PUL*cr]);
+  return{R,at,te,K,wide:1+.5*Math.max(0,co)}}
+
+// 収縮の向き: 角度が開くと筋肉+腱の全長がどれだけ変わるか。縮むなら立つ向き、伸びるならたたむ向き
+const plen=f=>{const b=flexor([1,0],[Math.cos(f),-Math.sin(f)],0),q=[b.at(0,0),...b.te];let t=0;for(let i=1;i<q.length;i++)t+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);return t};
+const SL=Array.from({length:92},(_,d)=>{const f=Math.max(8,d)*rad;return(plen(f+.02)-plen(f-.02))/.04});
+// 内圧だけの時の仮定: 腱のたるみは筋肉が巻き上げ(足りなくなれば送り出し)、腱には力がかからない
+const B15=flexor([1,0],[Math.cos(PMIN),-Math.sin(PMIN)],0),P15=plen(PMIN),CORE=.9*Math.hypot(B15.at(1,0)[0]-B15.at(0,0)[0],B15.at(1,0)[1]-B15.at(0,0)[1]);
+const sh=l=>S.mode==='only'?(P15-plen(Math.max(PMIN,l.phi)))/CORE/SHORT:l.p; // 中身の短縮(1でSHORTぶん)
+const slope=g=>{const d=Math.min(90.99,Math.max(0,g/rad)),i=Math.floor(d);return SL[i]+(SL[i+1]-SL[i])*(d-i)};
+
+// ---- 伸筋モデル: 脚の外側の筋腹 → 腱が関節の外を回る → テーブルの端の下面。強さは「引くだけ」の屈筋と同じ
+const isE=()=>S.mode==='ext'||S.mode==='co';
+const ER=.15,EO=-.21,EA=1,EC=.17,ES=.25; // 滑車の半径 / テーブル側の付着 / 脚側の付着 / 腱の始まりの浮き / 15度での腱の始まり
+function epath(u1,u2,s){const no=[u2[1],-u2[0]],O=[u1[0]*EO-u1[1]*GT,u1[1]*EO+u1[0]*GT],C=[u2[0]*s+no[0]*EC,u2[1]*s+no[1]*EC],o=Math.hypot(...O),c=Math.hypot(...C),a=Math.atan2(O[1],O[0]);
+  let b=Math.atan2(C[1],C[0]);while(b<a)b+=2*Math.PI;const tO=a+Math.acos(Math.min(1,ER/o)),tC=b-Math.acos(Math.min(1,ER/c)),wrap=tC>tO;
+  return{O,C,no,tO,tC,wrap,len:wrap?Math.sqrt(o*o-ER*ER)+ER*(tC-tO)+Math.sqrt(Math.max(0,c*c-ER*ER)):Math.hypot(O[0]-C[0],O[1]-C[1])}}
+const ud=f=>[Math.cos(f),-Math.sin(f)],ET=epath([1,0],ud(PMIN),ES).len;
+// 腱の長さは一定。関節が開いたぶん、筋腹が短くなる
+function epos(u1,u2){let a=.02,b=.95;for(let i=0;i<26;i++){const m=(a+b)/2;epath(u1,u2,m).len<ET?a=m:b=m}return(a+b)/2}
+const ESL=Array.from({length:92},(_,d)=>{const f=Math.max(8,d)*rad;return(epos([1,0],ud(f+.02))-epos([1,0],ud(f-.02)))/.04});
+const eslope=g=>{const d=Math.min(90.99,Math.max(0,g/rad)),i=Math.floor(d);return ESL[i]+(ESL[i+1]-ESL[i])*(d-i)};
+function extensor(u1,u2){const s=epos(u1,u2),P=epath(u1,u2,s),{C,no,O}=P,A=[u2[0]*EA+no[0]*GL,u2[1]*EA+no[1]*GL],T=nrm(C[0]-A[0],C[1]-A[1]),len=Math.hypot(C[0]-A[0],C[1]-A[1]),N=dot([T[1],-T[0]],no)<0?[-T[1],T[0]]:[T[1],-T[0]];
+  const at=(t,h)=>{const q=add2(add2(A,T,len*t),N,h),d=dot(q,no)-GL;return d<0?add2(q,no,-d):q},te=[at(.9,0)];
+  for(let i=0;i<24;i++){const k=i/23,a=P.tC+(P.tO-P.tC)*k;te.push(P.wrap?[ER*Math.cos(a),ER*Math.sin(a)]:[C[0]+(O[0]-C[0])*k*.96,C[1]+(O[1]-C[1])*k*.96])}
+  te.push(O);return{R:.115*Math.sqrt((EA-ES)/(EA-s)),at,te,wide:1,dir:nrm(te[P.wrap?24:20][0]-O[0],te[P.wrap?24:20][1]-O[1]),short:(s-ES)/(EA-ES)}}
+// 速く縮むほど出せる力が落ち、引き伸ばされる時は少し強くなる(ヒルの式)。最大の速さは筋腹の長さの6倍/秒
+let VM=6*(EA-ES);const HA=.25;
+function fv(k,g,v,vm=VM){const u=k*v/(L*Math.max(.08,Math.cos(g)))/vm;return u>=1?0:u>=0?(1-u)/(1+u/HA):1+.3*-u/(-u+.06)}
+// 内圧の強さ: 15→90度で関節を開く仕事(内圧+腱)の合計 = 筋肉の力×縮む長さ(中身のSHORTぶん)。減り方の形は前のまま
+const ptq=g=>{const e=g/PMAX,c=Math.cos(g);return STR*L*(1-e)*(1-.5*e)+TEN*PUL*c/Math.max(.35,c)};
+let PW=0;for(let i=0;i<750;i++)PW+=ptq((15.05+i*.1)*rad)*.1*rad;
+const KS=PULL*SHORT*CORE/PW,VF=6*CORE;
+const flen=f=>1-(P15-plen(Math.max(PMIN,f)))/CORE; // 屈筋の長さ(15度を1とする)
+
+// 関節を押す力N(脚1本): [付け根, 足首]。筋肉か腱が外へ引く力+体の重さ。内圧が関節を引き離す向きの力は入れない
+function jointF(mode,g,p,load){const P=(KGT+load*KGW)*9.8/4,u=ud(g),e=mode==='ext'||mode==='co'?FN*p:0,t=mode==='pull'||mode==='co'?FN*p:mode==='press'?KS*TEN*NU*p:0,B=flexor([1,0],u,p,mode==='only'?0:p),a=B.at(0,0),b=B.at(1,0),T=nrm(b[0]-a[0],b[1]-a[1]),E=extensor([1,0],u).dir;
+  return[Math.hypot(e*E[0]+t*T[0],e*E[1]+t*T[1]-P),Math.hypot(t,P)].map(v=>Math.round(v/10)*10)}
+
+// ---- 拡大図
+const svg=$('cut');
+function cut(){
+  const l=legs[1],f=l.phi,Q=130,E=isE(),co=S.mode==='co',J=[E?1.13:.86,.42],u2=[Math.cos(f),-Math.sin(f)],B=flexor([1,0],u2,l.p,con(l)),K=B.K;
+  const px=(x,y)=>((J[0]+x)*Q).toFixed(1)+' '+((J[1]-y)*Q).toFixed(1);
+  const ts=Array.from({length:31},(_,i)=>i/30*1.05-.05),out=ts.map(t=>px(...B.at(t,B.R*prof(t)))).concat(ts.slice().reverse().map(t=>px(...B.at(t,-B.R*prof(t))))).join('L');
+  const e=.3+.5*l.p,ln=(a,b)=>`<path d="M${px(...a)}L${px(...b)}" stroke="#fff" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  const ks=Array.from({length:31},(_,i)=>core(i/30,sh(l),B.R)),inn=ks.map(([t,w])=>px(...B.at(t,w))).concat(ks.slice().reverse().map(([t,w])=>px(...B.at(t,-w)))).join('L');
+  const pull=S.mode==='pull'||E,X2=E?extensor([1,0],u2):null,eo=E?ts.map(t=>px(...X2.at(t,X2.R*prof(t)))).concat(ts.slice().reverse().map(t=>px(...X2.at(t,-X2.R*prof(t))))).join('L'):'',ea=E&&l.p>=.04?ln(X2.at(.08,0),X2.at(.08+.3*e,0))+ln(X2.at(.86,0),X2.at(.86-.3*e,0)):'',exs=E?`<path d="M${X2.te.map(q=>px(...q)).join('L')}" stroke="#0a2b2e" stroke-width="9" stroke-linejoin="round"/><path d="M${X2.te.map(q=>px(...q)).join('L')}" stroke="#fff6e0" stroke-width="6.5" stroke-linejoin="round"/><path d="M${eo}Z" fill="${mix(l.p)}" stroke="#000"/>${ea}`:'',hf=E&&!co,dk=(a,b)=>`<path d="M${px(...a)}L${px(...b)}" stroke="#0a2b2e" stroke-width="3" marker-end="url(#ad)"/>`;
+  const arr=con(l)<.04?'':ln(B.at(.12,0),B.at(.12+.3*e,0))+ln(B.at(.82,0),B.at(.82-.3*e,0));
+  const out2=l.p<.04||pull?'':[.12,.36,.6].flatMap(t=>[1,-1].map(g=>{const a=B.at(t,g*B.R*prof(t)),c=B.at(t,0),d=nrm(a[0]-c[0],a[1]-c[1]);return dk(add2(a,d,.02),add2(a,d,.05+.13*l.p))})).join('');
+  const bag=pull?`<path d="M${out}Z" fill="${mix(l.p)}" stroke="#000"/>`:`<path d="M${out}Z" fill="#cfe3df" stroke="#0a2b2e" stroke-width="7" stroke-linejoin="round"/><path d="M${out}Z" fill="#cfe3df" stroke="#fff6e0" stroke-width="4.5" stroke-linejoin="round"/><path d="M${inn}Z" fill="${mix(con(l))}"/>`;
+  const box=(x,y,w,h,c)=>`<path d="M${px(K[0]+x,K[1]+y)}h${w*Q}v${h*Q}h${-w*Q}Z" fill="${c}"/>`;
+  const jt=(x,y,n)=>`<circle cx="${(J[0]+x)*Q}" cy="${(J[1]-y)*Q}" r="${n}" fill="#f4faf8"/><circle cx="${(J[0]+x)*Q}" cy="${(J[1]-y)*Q}" r="5" fill="#0a3539"/>`;
+  const tx=(x,y,t,a='start',st='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="${st}">${t}</text>`,jx=J[0]*Q,jy=J[1]*Q,kx=(J[0]+K[0])*Q,ky=(J[1]-K[1])*Q;
+  svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#fff"/></marker><marker id="ad" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0a2b2e"/></marker></defs>
+  <path d="M${px(E?-.27:-.12,GT+.13)}H352v${.13*Q}H${(J[0]-(E?.27:.12))*Q}Z" fill="#e0b277"/>
+  ${hf?"":`<path d="M318 252L${px(...B.at(.45,-B.R))}" stroke="#0a2b2e" stroke-width="1.5"/>`}${E?`<path d="M62 150L${px(...X2.at(.5,0))}" stroke="#0a2b2e" stroke-width="1.5"/>`:""}
+  ${box(-.02,-.12,.1,.08,'#b98a50')}${box(-.55,-.06,.62,.06,'#d29f60')}${box(-.63,-.07,.14,.13,'#b98a50')}
+  <g fill="none"><path d="M${px(0,0)}L${px(...K)}" stroke="#e0b277" stroke-width="${.14*Q}"/>
+  ${exs}${hf?'':`<path d="M${B.te.map(q=>px(...q)).join('L')}" stroke="#0a2b2e" stroke-width="9" stroke-linejoin="round"/><path d="M${B.te.map(q=>px(...q)).join('L')}" stroke="#fff6e0" stroke-width="6.5" stroke-linejoin="round"/>
+  ${bag}${arr}${out2}`}</g>
+  ${jt(0,0,13)}${jt(...K,14)}
+  ${tx(jx-(E?48:20),jy+(E?-12:2),'関節','end')}${tx(jx-(E?48:20),jy+(E?12:24),Math.round(f/rad)+'°','end','font-size:22px;font-weight:900')}
+  ${tx(352,20,'テーブル','end')}${hf?'':tx(352,268,pull?'内側の屈筋':'内側の屈筋の袋','end')}${E?tx(4,146,'外側の')+tx(4,163,'伸筋'):tx(kx+26,ky+8,'腱')}${tx(kx+8,ky+44,'足首','middle')}${tx(kx-.56*Q,ky+44,'つま先','middle')}`;
+  $('r1').textContent=Math.round(100-SHORT*100*sh(l))+'%';$('r2').textContent=pull?'なし':Math.round(l.p*100)+'%';$('r3').textContent='+'+(STRETCH*100*con(l)).toFixed(1)+'%';$('r4').textContent=con(l)<.005?'なし':Math.round(con(l)*100)+'%';
+  ['中身の長さ','袋の内圧','腱の伸び','腱の力'].forEach((t,i)=>$('d'+(i+1)).textContent=E?['伸筋の長さ','屈筋の長さ','袋の内圧','付け根の力'][i]:t);
+  if(E){const a=B.at(0,0),b=B.at(1,0),t=co?nrm(b[0]-a[0],b[1]-a[1]):[0,0];$('r1').textContent=Math.round(100*(1-X2.short))+'%';$('r2').textContent=co?Math.round(100*flen(f))+'%':'なし';$('r3').textContent='なし';$('r4').textContent=jointF(S.mode,Math.min(f,PMAX),l.p,S.load)[0]+'N'}}
+function mix(p){const a=[205,110,100],b=[205,22,14];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join()})`}
+
+// ---- 操作
+$('loads').innerHTML=['なし',...[1,2,3,4,5].map(n=>n*KGW+'kg')].map((t,i)=>`<button id="w${i}" data-i="${i}">${t}</button>`).join('');
+$('legs').innerHTML=names.map((t,i)=>`<button id="g${i}" data-i="${i}">${t}</button>`).join('');
+function ui(){const only=S.mode==='only';
+  const E=isE();$('hyp').textContent=(E?(S.mode==='co'?'屈筋も同時に縮む。袋の内圧は上がらない。':'屈筋は力を抜いている。')+'しゃがんだ所から立ち上がらせた結果。速く縮むほど筋肉の力は落ちる。':only?'仮定:腱のたるみは筋肉が巻き上げ、腱に力はかからない。':'')+(E||S.mode==='pull'?'':'内圧の強さは、700Nの筋肉が縮む仕事と同じ大きさ。')+'数値は説明用の仮の値';
+  for(const m of['press','pull','only','ext','co'])$('m'+m).setAttribute('aria-pressed',S.mode===m);
+  $('plab').textContent=E?'筋肉の収縮':only?'袋の内圧':'中身の収縮';$('up').textContent=only?'内圧を上げる':'収縮させる';$('down').textContent=only?'内圧を抜く':'力を抜く';$('glab').textContent=only?'1本だけ内圧を抜く':'1本だけ力を抜く';
+    $('pres').value=S.p;$('pv').textContent=Math.round(S.p)+'%';
+  for(const b of $('loads').children)b.setAttribute('aria-pressed',+b.dataset.i===S.load);
+  for(const b of $('legs').children)b.setAttribute('aria-pressed',!!S.off[b.dataset.i]);
+  $('xray').setAttribute('aria-pressed',S.xray);look()}
+let look=()=>{};const G={act:null,dirty:true,cam:{zoom:1,far:0,up:0,ani:0,nb:0}};
+$('pres').addEventListener('input',e=>{S.p=+e.target.value;ui()});
+for(const m of['press','pull','only','ext','co'])$('m'+m).addEventListener('click',()=>{S.mode=m;crouch();ui()});
+$('up').addEventListener('click',()=>{S.p=100;S.off=[0,0,0,0];ui()});
+$('down').addEventListener('click',()=>{S.p=0;ui()});
+$('loads').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.load=+b.dataset.i;crouch();ui()}});
+$('legs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.off[b.dataset.i]=S.off[b.dataset.i]?0:1;ui()}});
+$('xray').addEventListener('click',()=>{S.xray=!S.xray;ui()});
+
+// ---- 3D
+let draw3=()=>{};
+function init3(){
+  const T=THREE,stage=$('stage'),R=new T.WebGLRenderer({antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;
+  stage.prepend(R.domElement);
+  const lin=c=>new T.Color(c).convertSRGBToLinear(),sc=new T.Scene();sc.background=new T.Color('#0f4a4f');sc.fog=new T.Fog(0,9,20);sc.fog.color.copy(sc.background);const root=G.root=new T.Group();sc.add(root);
+  const cam=new T.PerspectiveCamera(32,1,.1,60);
+  sc.add(new T.HemisphereLight('#ffffff','#7fa3a3',.8));
+  const sun=new T.DirectionalLight('#fff3df',.95);sun.position.set(3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=5;
+  Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sc.add(sun);
+  const mat=(c,o={})=>new T.MeshStandardMaterial({color:lin(c),roughness:.65,...o});
+  const wood=mat('#d79f5e'),wood2=mat('#c0854a'),steel=mat('#eef2f0',{roughness:.35,metalness:.3}),iron=mat('#8d999b',{roughness:.45});
+  const add=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+  const fl=new T.Mesh(new T.CircleGeometry(30,48),mat('#17636a',{roughness:1}));fl.rotation.x=-Math.PI/2;fl.position.y=-SOLE;fl.receiveShadow=true;sc.add(fl);
+  const top=new T.Group();root.add(top);sc.add(sun.target);
+  const box=(x,y,z)=>new T.BoxGeometry(x,y,z);
+  for(let i=0;i<4;i++)add(top,box(2*X+.5,.13,.5),i%2?wood:wood2,0,.165,-.765+i*.51);
+  // 頭としっぽ: 首としっぽの付け根を軸に動く
+  const ani=G.ani=new T.Group();top.add(ani);
+  const hd=G.hd=new T.Group();hd.position.set(X+.15,.17,0);ani.add(hd);
+  const nk=add(hd,box(.24,.9,.3),wood,.25,.375,0);nk.rotation.z=-.6;
+  add(hd,box(.62,.32,.36),wood2,.71,.775,0);for(const s of[-1,1]){add(hd,box(.1,.24,.08),wood,.47,.995,s*.13);add(hd,new T.SphereGeometry(.035,12,8),iron,.8,.845,s*.19)}
+  const tl=G.tl=new T.Group();tl.position.set(-X-.22,.17,0);ani.add(tl);add(tl,box(.75,.09,.09),wood,-.36,0,0);
+  const wt=[0,1,2,3,4].map(i=>add(top,new T.CylinderGeometry(.42,.42,.16,40),iron,0,.31+i*.172,0));
+  const N=32,M=32,TN=25,TM=12;
+  function muscle(N,M){const g=new T.BufferGeometry(),ix=[];
+    for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;ix.push(a,b,a+1,b,b+1,a+1)}
+    g.setAttribute('position',new T.BufferAttribute(new Float32Array((N+1)*(M+1)*3),3));g.setIndex(ix);
+    const o=new T.Mesh(g,mat('#fff1d2',{roughness:.36,side:T.DoubleSide}));o.castShadow=true;o.frustumCulled=false;root.add(o);return o}
+  function belly(m,b,h,dir,z,p,inner){const a=m.geometry.attributes.position;let k=0;
+    m.material.color.set(mix(p)).convertSRGBToLinear();
+    for(let i=0;i<=N;i++){const k0=Math.min(1,Math.max(0,(i-2)/(N-4))),[t,rr]=inner?core(k0,p,b.R):[-.06+1.06*k0,b.R*prof(-.06+1.06*k0)],e=Math.min(i,N-i),f=e===0?0:e===1?.9:1;
+      for(let j=0;j<=M;j++){const w=j/M*2*Math.PI,g=rr*f*(1-.09*Math.sin(Math.PI*Math.max(0,t))*(.5-.5*Math.cos(w*12))),q=b.at(t,g*Math.cos(w));
+        a.setXYZ(k++,h[0]+dir*q[0],h[1]+q[1],z+g*b.wide*Math.sin(w))}}
+    a.needsUpdate=true;m.geometry.computeVertexNormals()}
+  function tendon(m,te,h,dir,z){const a=m.geometry.attributes.position;let k=0;
+    te.forEach((q,i)=>{const c=te[Math.max(0,i-1)],d=te[Math.min(te.length-1,i+1)],t=nrm(d[0]-c[0],d[1]-c[1]);
+      for(let j=0;j<=TM;j++){const w=j/TM*2*Math.PI,g=.03*Math.cos(w);a.setXYZ(k++,h[0]+dir*(q[0]-t[1]*g),h[1]+q[1]+t[0]*g,z+.036*Math.sin(w))}});
+    a.needsUpdate=true;m.geometry.computeVertexNormals()}
+  const pin=()=>{const o=add(root,new T.CylinderGeometry(.095,.095,.24,24),steel);o.rotation.x=Math.PI/2;return o};
+  for(const l of legs){l.th=add(root,box(.14,L,.16),wood);l.h=pin();
+    l.k=pin();l.k.scale.set(1.2,.85,1.2);l.f=new T.Group();root.add(l.f);l.f.scale.x=l.dir;
+    add(l.f,box(.62,.06,.2),wood,-.24,-.09,0);add(l.f,box(.14,.13,.24),wood2,-.56,-.135,0);for(const e of[-1,1])add(l.f,box(.1,.08,.05),wood2,.03,-.16,e*.085);
+    l.m=muscle(N,M);l.c=muscle(N,M);l.m.renderOrder=2;l.t=muscle(TN,TM);l.em=muscle(N,M);l.et=muscle(TN,TM);
+    add(top,box(.16,.1,.2),steel,l.x,.05,l.z)}
+  const tags=[['内側の屈筋',1,'m'],['前足',1],['後ろ足',3]].map(([t,i,c])=>{const e=document.createElement('div');e.className='tag '+(c||'');e.textContent=t;stage.append(e);return{e,l:legs[i],c}});
+  look=()=>{ani.visible=S.animal;wt.forEach((w,i)=>w.visible=i<S.load);for(const m of[wood,wood2]){m.transparent=S.xray;m.opacity=S.xray?.3:1;m.depthWrite=!S.xray;m.needsUpdate=true}};
+  let az=.42,el=.2,W=1,Hh=1;
+  const size=()=>{W=stage.clientWidth;Hh=stage.clientHeight;R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix();G.dirty=true};
+  const ro=new ResizeObserver(size);ro.observe(stage);size();
+  const cv=R.domElement;
+  // 1本指で回す、2本指で大きさ
+  const pts=new Map();let gap=0;
+  cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){az-=(e.clientX-p[0])*.009;el=Math.min(1.2,Math.max(.03,el+(e.clientY-p[1])*.006))}
+    p[0]=e.clientX;p[1]=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)G.cam.zoom=Math.min(1.8,Math.max(.6,G.cam.zoom*gap/d));gap=d}G.dirty=true});
+  for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete(e.pointerId);gap=0});
+  cv.addEventListener('wheel',e=>{e.preventDefault();G.cam.zoom=Math.min(1.8,Math.max(.6,G.cam.zoom*Math.exp(e.deltaY*.001)));G.dirty=true},{passive:false});
+  const v=new T.Vector3(),bar=(o,a,b,z)=>{o.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,z);o.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.PI/2};
+  draw3=()=>{
+    root.updateMatrixWorld();top.position.y=q.y;top.rotation.set(-Math.atan(q.b),0,Math.atan(q.a));top.updateMatrix();
+    for(const l of legs){
+      v.set(l.x,0,l.z).applyMatrix4(top.matrix);const h=[v.x,v.y],z=v.z,d=Math.max(HMIN*.9,Math.min(v.y,L));
+      if(!G.act){l.w=phiOf(v.y);l.r=0}l.phi=l.w;const ft=[h[0]+l.dir*L*Math.cos(l.w),h[1]-L*Math.sin(l.w)];l.f.rotation.z=l.dir*l.r;
+      bar(l.th,h,ft,z);l.h.position.set(h[0],h[1],z);l.f.position.set(ft[0],ft[1],z);l.k.position.set(ft[0],ft[1],z);
+      const b=flexor(nrm(1,l.dir*q.a),nrm(l.dir*(ft[0]-h[0]),ft[1]-h[1]),l.p,con(l),l.r),c=b.at(.5,-b.R),E=isE(),hf=S.mode==='ext';l.m.visible=l.t.visible=!hf;l.em.visible=l.et.visible=E;
+      const pull=S.mode==='pull'||E,mm=l.m.material;belly(l.m,b,h,l.dir,z,l.p);
+      if(mm.transparent===pull){mm.transparent=!pull;mm.opacity=pull?1:.2;mm.depthWrite=pull;mm.needsUpdate=true}
+      l.c.visible=!pull;if(!pull){mm.color.copy(lin('#d9d2c0'));belly(l.c,b,h,l.dir,z,sh(l),true);l.c.material.color.set(mix(con(l))).convertSRGBToLinear()}tendon(l.t,b.te,h,l.dir,z);l.K=[h[0]+l.dir*c[0],h[1]+c[1]];if(E){const x=extensor(nrm(1,l.dir*q.a),nrm(l.dir*(ft[0]-h[0]),ft[1]-h[1])),k=x.at(.5,x.R);belly(l.em,x,h,l.dir,z,l.p);tendon(l.et,x.te,h,l.dir,z);l.K=[h[0]+l.dir*(k[0]-.2),h[1]+k[1]]}l.A=ft;l.F=ft;l.zz=z}
+    // 画面の縦横に合わせてテーブル全体が入る距離にする
+    const C=G.cam,D=Math.max(8.2+1.6*C.ani,(8.8+2.2*C.ani)/cam.aspect)*C.zoom*(1+.5*C.far+.3*C.up*C.ani+.2*C.nb),e2=el+.16*C.far,x=root.position.x*(.6-.3*C.far)+.5*C.nb,z=root.position.z*.5*C.far;sc.fog.near=D+2;sc.fog.far=D+14;
+    cam.position.set(x+Math.sin(az)*Math.cos(e2)*D,.62+.35*C.up+.6*C.far+.38*C.ani+Math.sin(e2)*D,z+Math.cos(az)*Math.cos(e2)*D);cam.lookAt(x,.62+.35*C.up+.6*C.far+.38*C.ani,z);sun.position.set(root.position.x+3,7,root.position.z+5);sun.target.position.copy(root.position);
+    R.render(sc,cam);
+    for(const t of tags){const l=t.l;if(t.c){const s=isE()?'外側の伸筋':'内側の屈筋';if(t.e.textContent!==s)t.e.textContent=s}if(t.c)v.set(l.K[0]+l.dir*.1,l.K[1]-.1,l.zz);else v.set(l.F[0]-l.dir*.3,-SOLE-.12,l.zz+.15);
+      v.applyMatrix4(root.matrixWorld).project(cam);const w=t.e.offsetWidth,x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;
+      t.e.style.transform=`translate(${Math.min(W-w-6,Math.max(6,t.c?(isE()?x:x-w):x-w/2))}px,${Math.min(Hh-28,y-(t.c?12:0))}px)`}}
+}
+let txt='';
+function say(){const lo=legs.map(l=>l.phi/rad),mn=Math.min(...lo),mx=Math.max(...lo);
+  const t=!$('stage').querySelector('canvas')?'この画面では3Dを表示できません':mx-mn>8?'力の抜けた足へ傾いている':mn>85?'立っている':mn>55&&Math.abs(q.vy)<.01?'立ちきれずに止まっている':isE()&&mn<25&&S.p>90&&Math.abs(q.vy)<.01&&legs.every(l=>l.p>.95)?'重くて立ち上がれない':mn>25?(Math.abs(q.vy)<.01?'中腰で止まっている':'中腰'):'しゃがんでいる';
+  if(t!==txt)$('state').textContent=txt=t}
+
+// ---- 犬の動き
+let clock=0;
+const D2=180/Math.PI,U=1.4,ST=1.386,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},mixn=(a,b,u)=>a+(b-a)*u;
+const key=(k,t)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return mixn(k[i-1][1],k[i][1],ez((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+const env=(t,a,b,r=.25)=>ez((t-a)/r)*ez((b-t)/r);
+// 駆け足: 進んだ距離で足の運びが決まる。接地中の足は床に止まって見える
+const STRIDE=2.65,HB=.453,F0=.38,F1=.85,N=400,gh=[],gf=[],wh=[],wf=[];
+for(let i=0;i<N;i++){const u=i/N;{let w,h;if(u<HB){w=Math.acos((.9-STRIDE*u)/L);h=L*Math.sin(w)}else{const s=(u-HB)/(1-HB),a=Math.acos(-.3/L),b=Math.acos(.9/L);w=mixn(a,b,ez(s));h=Math.max(mixn(L*Math.sin(a),L*Math.sin(b),s)+.45*Math.sin(Math.PI*s),L*Math.sin(w)+.12*Math.sin(Math.PI*s))}gh.push(h);wh.push(w)}
+ {let w,h;if(u>=F0&&u<F1){w=Math.acos(-(.3-STRIDE*(u-F0))/L);h=L*Math.sin(w)}else{const s=((u-F1+1)%1)/(1-F1+F0),a=Math.acos((STRIDE*(F1-F0)-.3)/L),b=Math.acos(-.3/L);w=mixn(a,b,ez(s));h=Math.max(mixn(L*Math.sin(a),L*Math.sin(b),s)+.45*Math.sin(Math.PI*s),L*Math.sin(w)+.12*Math.sin(Math.PI*s))}gf.push(h);wf.push(w)}}
+const sm=a=>a.map((_,i)=>{let s=0,n=0;for(let k=-24;k<=24;k++){const g=Math.exp(-k*k/200);s+=g*a[(i+k+N)%N];n+=g}return s/n}),Gh=sm(gh),Gf=sm(gf),Wh=sm(wh),Wf=sm(wf),at=(a,u)=>{u=((u%1)+1)%1*N;const i=Math.floor(u)%N;return mixn(a[i],a[(i+1)%N],u%1)};
+// 走る道: 8の字を1周(10歩)
+const TOT=10*STRIDE,RC=TOT/4/Math.PI,M=1200,path=[[0,0,0]];{let x=0,z=0,y=0;for(let i=1;i<=M;i++){const s=(i-.5)/M*TOT,k=(1-2*ez((s-TOT/2+.9)/1.8))/RC*Math.min(1,s/1,(TOT-s)/1);y+=k*TOT/M;x+=Math.cos(y)*TOT/M;z-=Math.sin(y)*TOT/M;path.push([x,z,y])}
+ const e=path[M].slice();path.forEach((p,i)=>{for(let j=0;j<3;j++)p[j]-=e[j]*i/M})}
+const G0=33.2,V=4.1,RA=.7,GT0=TOT/V+RA,dist=t=>{const s=cl(t-G0,0,GT0);return V*(s<RA?s*s/2/RA:s>GT0-RA?GT0-RA-(GT0-s)**2/2/RA:s-RA/2)},GE=G0+GT0;
+// 跳ぶ: [高さ,進む量]
+function hop(t,t0,hs,D){let s=t-t0,x=0,v0=null;const g=12;for(const[H_,dx]of hs){const v=Math.sqrt(2*g*H_),q=D*Math.PI/2/v,fl=2*v/g;if(v0!==null){const d=D*Math.PI/2/v0;if(s<d)return[U-D*Math.sin(Math.PI/2*s/d),x,0];s-=d}
+  if(s<q)return[U-D*Math.cos(Math.PI/2*s/q),x,.5*Math.sin(Math.PI*s/q)];s-=q;if(s<fl){const u=s/fl;return[U+v*s-g*s*s/2,x+dx*u,Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)*.24*Math.sign(dx)]}s-=fl;x+=dx;v0=v}
+  const d=D*Math.PI/2/v0;return s<d?[U-D*Math.sin(Math.PI/2*s/d),x,0]:[U-D+(ST-U+D)*ez((s-d)/.6),x,0]}
+const J0=27.75,B0=GE+.1,E0=GE+2.7;
+const KF=[[6.3,ST],[7.1,.5],[7.6,.4],[8.1,.5],[8.7,.38],[9.8,.38],[10.6,ST],[25.2,ST],[25.8,.42],[J0,.42],[J0+.2,ST],[B0,ST],[B0+.35,.4],[B0+1.7,.4],[B0+2.1,ST]],KH=[[6.3,ST],[7,1.4],[13.2,ST],[13.85,.34],[14.1,.44],[14.35,.38],[19,.38],[19.6,ST],[25.2,ST],[25.8,.86],[J0-.35,.86],[J0,.42],[J0+.2,ST],[E0,ST],[E0+.6,.34],[E0+.85,.44],[E0+1.1,.38]];
+function pose(t){let hf=key(KF,t),hh=key(KH,t),b=0,x=0,z=0,yaw=0,w=null;
+  hf+=.012*Math.sin(clock*3.4)*(hf>1.3);hh+=.008*Math.sin(clock*3.4+1)*(hh>1.3);
+  const sk=env(t,21.4,23.5);if(sk>0){hf-=.17*sk;hh-=.17*sk;b=.19*Math.sin((t-21.4)*2*Math.PI*4.6)*sk;yaw=.07*Math.sin((t-21.4)*2*Math.PI*4.6-1)*sk}
+  for(const[a,c]of[[25.9,J0-.3],[B0+.4,B0+1.7]]){const wg=env(t,a,c);yaw+=.1*Math.sin((t-a)*2*Math.PI*2.4)*wg;b+=.07*Math.sin((t-a)*2*Math.PI*2.4+.6)*wg;hh+=.05*Math.sin((t-a)*2*Math.PI*4.8)*wg}
+  if(t>=J0&&t<G0-1){const h=hop(t,J0,[[.95,1.3],[.55,-1.3]],.98);hf=h[0]+h[2];hh=h[0]-h[2];x=h[1]}
+  const g=ez((t-G0)/.45)*ez((GE+.1-t)/.4);if(t>G0){const d=dist(t),i=d/TOT*M,k=Math.min(M-1,Math.floor(i)),p=path[k],r=path[k+1];x=mixn(p[0],r[0],i-k);z=mixn(p[1],r[1],i-k);yaw+=mixn(p[2],r[2],i-k);
+    if(g>0){const u=d/STRIDE,c=(r[2]-p[2])*M/TOT;hf=mixn(hf,at(Gf,u),g);hh=mixn(hh,at(Gh,u),g);b+=.12*c/.47*g*.6;w=l=>{const v=u-(l.z>0?.035:-.035)*1;return at(l.x>0?Wf:Wh,v)}}}
+  return{hf,hh,b,x,z,yaw,w,g}}
+
+// ---- 動きのボタン: [名前, 始まり, 終わり, 止まって待つ所, 説明]
+const ACTS={nobi:['のび',5.9,10.9,0,'前足を前に伸ばして、のび'],sit:['お座り',12.9,19.8,16,'後ろ足の屈筋をゆるめて、お座り'],shake:['ブルブル',21,23.8,0,'左右を交互にゆるめて、ブルブル'],jump:['ジャンプ',25,31.4,0,'ねらって、一気に縮めて、ジャンプ'],run:['跳ね回る',32.7,E0-.4,0,'縮めて、ゆるめてを、すばやくくり返す']};
+$('acts').innerHTML=Object.entries(ACTS).map(([k,a])=>`<button id="a_${k}" data-k="${k}" aria-pressed="false">${a[0]}</button>`).join('');
+$('mets').innerHTML=names.map((n,i)=>`<div>${n}<i><b id="mb${i}"></b></i></div>`).join('');
+let next=null;
+function play(k){const A=G.act;
+  if(A){if(A.k==='sit'){next=k==='sit'?null:k;if(A.t<=ACTS.sit[3]+.01)A.t=18.95+Math.max(0,1-(A.t-12.9)/1.1)*.6;A.up=true}else if(A.k!==k)next=k;else return;ui2();return}
+  G.act={k,t:ACTS[k][1],n:0,y0:q.y,a0:q.a,b0:q.b,p0:legs.map(l=>l.p),w0:legs.map(l=>l.w??PMAX)};Object.assign(S,{mode:isE()?'ext':'press',p:100,load:0,off:[0,0,0,0]});ui();ui2()}
+function ui2(){for(const b of $('acts').children)b.setAttribute('aria-pressed',(next||(G.act&&!(G.act.k==='sit'&&G.act.up)&&G.act.k))===b.dataset.k)}
+function endAct(){G.act=null;G.root.position.set(0,0,0);G.root.rotation.y=0;Object.assign(q,{y:HMAX-.001,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=1);G.cam.far=G.cam.up=G.cam.nb=0;const n=next;next=null;if(n)play(n);else ui2()}
+const k0=n=>ez(n/.35);
+function pose3(dt){const A=G.act,D=ACTS[A.k];A.n+=dt;A.t+=dt;if(D[3]&&!A.up&&A.t>D[3])A.t=D[3];if(A.t>=D[2]){endAct();return}
+  const t=A.t,P=pose(t),y=(P.hf+P.hh)/2,s=cl((P.hf-P.hh)/3,-.9,.9),ph=Math.asin(s),k=ez(A.n/.35);q.y=mixn(A.y0,y,k);q.a=mixn(A.a0,Math.tan(ph),k);q.b=mixn(A.b0,P.b,k);
+  const sa=Math.sin(Math.atan(q.a));legs.forEach((l,i)=>{const h=q.y+l.x*sa+l.z*Math.sin(Math.atan(q.b)),g=Math.asin(cl(h/L,.2,1));let w=h<U?g:Math.PI/2-.56*ez((h-U)/.7);if(P.w)w=mixn(w,P.w(l),P.g);const fwd=A.k==='nobi'&&l.x>0&&h<U;if(fwd)w=Math.PI-g; // のびの前足は前へ伸ばす
+    let gap=h-L*Math.sin(w);if(gap<0&&h<U){w=fwd||P.w&&P.w(l)>Math.PI/2?Math.PI-g:g;gap=0}
+    l.w=w;l.r=.4*ez(gap/.55);l.p=mixn(A.p0[i],fwd&&isE()?1:cl(((fwd?g:w)*D2-20)/64),k)});
+  G.root.position.set(P.x,0,P.z);G.root.rotation.y=P.yaw;
+  G.cam.nb=A.k==='nobi'?cl((HMAX-P.hf)/.9)*k0(A.n):0;
+  G.cam.far=A.k==='run'?ez((t-D[1])/1.4)*ez((D[2]-t)/1.4):0;G.cam.up=A.k==='jump'?ez((t-J0+.5)/.6)*ez((31.2-t)/.7):0}
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)play(b.dataset.k)});
+// しくみの操作に触れたら、動きは終わらせて計算に戻す
+$('t_how').addEventListener('pointerdown',()=>{next=null;if(G.act)endAct()},true);
+function tab(k){document.body.dataset.tab=k;(k==='how'?$('xray').parentNode:$('stage')).append($('animal'));for(const n of['move','how','ask','movie']){$('t_'+n).hidden=n!==k;$('n_'+n).setAttribute('aria-selected',n===k)}$('panel').scrollTop=0;if(k!=='movie')for(const v of['v1','v2','v3'])$(v).pause();G.dirty=true}
+for(const n of['move','how','ask','movie'])$('n_'+n).addEventListener('click',()=>tab(n));
+const VS=['v1','v2','v3'];for(const v of VS)$(v).addEventListener('play',()=>VS.forEach(o=>o!==v&&$(o).pause()));
+// 屈筋モデルと伸筋モデルの切り替え。伸筋は毎回しゃがんだ所から立ち上がらせて比べる
+function crouch(){if(!isE()||G.act)return;Object.assign(q,{y:HMIN,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=0)}
+function model(k){next=null;if(G.act)endAct();Object.assign(S,{mode:k==='ext'?'ext':'press',p:100,off:[0,0,0,0]});crouch();ui();mui()}
+function mui(){const E=isE();$('k_flex').setAttribute('aria-pressed',!E);$('k_ext').setAttribute('aria-pressed',E);$('ttl').textContent=(E?'伸筋':'屈筋')+'テーブル';$('mhead').textContent=(E?'伸筋':'屈筋')+'の収縮';$('a_jump').hidden=E;$('a_run').style.gridColumn=E?'span 6':'';$('gflex').hidden=E;$('gext').hidden=!E;G.dirty=true}
+for(const k of['flex','ext'])$('k_'+k).addEventListener('click',()=>{if(isE()!==(k==='ext'))model(k)});
+// 頭としっぽの付け外し
+$('animal').addEventListener('click',()=>{S.animal=!S.animal;ui();anim()});
+function anim(){$('animal').textContent=S.animal?'頭としっぽをとる':'頭としっぽをつける';G.dirty=true}
+function pet(dt){const C=G.cam,to=S.animal?1:0;if(C.ani!==to){C.ani=calm||Math.abs(to-C.ani)<.004?to:C.ani+(to-C.ani)*Math.min(1,dt*7);G.dirty=true}
+  if(!S.animal||!G.hd)return;const A=G.act,k=A&&A.k,ph=Math.atan(q.a),live=document.body.dataset.tab==='move'&&(A||!calm);
+  // 頭はなるべく水平に。しっぽは動いている時ほど速く振る
+  const w=k==='shake'?Math.sin(clock*24)*.3:0,sp=k==='sit'||k==='nobi'?15:A?11:5,am=A?.55:.3,e=Math.min(1,dt*10),h=G.hd.rotation,l=G.tl.rotation;
+  h.z+=(-ph*.75+(k==='run'?Math.sin(clock*9)*.06:0)-h.z)*e;h.x+=(w-h.x)*Math.min(1,dt*30);l.z+=(-.75-Math.max(0,ph)*.5-l.z)*e;l.y=live?Math.sin(clock*sp)*am:0;
+  if(live)G.dirty=true}
+// ---- 質問: 決まった説明と、その場の計算で答える(AIではない)
+const MN={ext:'伸筋だけ',co:'伸筋と屈筋が一緒に収縮',press:'屈筋（収縮して内圧が上がる）',only:'内圧だけ',pull:'屈筋の引くだけ'};
+// しゃがんだ所から100%で縮めて、止まる角度。力がF倍なら重さが1/F倍のときと同じ所で止まる
+function stopAt(mode,load,F=FN){const s={...S},k={...q},p=legs.map(l=>l.p);
+  Object.assign(S,{mode,p:100,load:((KGT+load)*FN/F-KGT)/KGW,off:[0,0,0,0]});Object.assign(q,{y:HMIN,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=0);
+  let last=-1;for(let i=1;i<=24000;i++){step(1/960);if(i%960===0){if(i>2880&&Math.abs(q.y-last)<2e-6)break;last=q.y}}
+  const d=Math.round(phiOf(q.y)/rad);Object.assign(S,s);Object.assign(q,k);legs.forEach((l,i)=>l.p=p[i]);return d}
+function limit(mode,F=FN){const ok=n=>stopAt(mode,n,F)>85;if(!ok(-KGT*.75))return null;let a=-KGT*.75,b=20;while(ok(b)&&b<2000){a=b;b*=2}for(let i=0;i<9;i++){const m=(a+b)/2;ok(m)?a=m:b=m}return a}
+const word=d=>d>85?'立てます':d>55?'立ちきれずに止まります':d>=17?'中腰で止まります':'重くて持ち上がりません';
+const WHY={ext:'伸筋の引く力は、しゃがんだ所でも立った所でもほぼ同じです。一番力がいるのは深くしゃがんだ所なので、そこで足りないと全く上がりません。',
+  co:'屈筋は、深くしゃがんだ所では立つ動きを助けますが、40°あたりからは逆に引き戻す向きになります。そのため途中で伸筋とつり合って止まります。',
+  press:'内圧は、しゃがんだ所ほど強く関節を開き、立つほど弱くなります。重いと、最後の所で力が足りなくなって止まります。',
+  only:'内圧だけだと、腱の力が加わらないぶん、収縮もある場合より弱くなります。',
+  pull:'屈筋が引くだけだと、30°より上では関節をたたむ向きに働くので、重りがなくても30°で止まります。'};
+// しくみ: 5つの条件の比較。いまの重りで、しゃがんだ所から100%で縮めて止まった所の値
+const jcache={};let jsig='';
+const jrows=n=>jcache[n]??=['press','only','ext','co','pull'].map(m=>{const d=stopAt(m,n*KGW);return{m,d,f:jointF(m,Math.max(15,d)*rad,1,n)}});
+function joints(){const s=S.load+S.mode;if(s===jsig)return;jsig=s;const r=jrows(S.load),mx=Math.max(...r.flatMap(x=>x.f));
+  $('jt').innerHTML=r.map(x=>`<div class="jr${x.m===S.mode?' on':''}"><b>${MN[x.m]}<span>${x.d}°</span></b>${['付け根','足首'].map((t,i)=>`<div><span>${t}</span><i><u style="width:${x.f[i]/mx*100}%"></u></i><strong>${x.f[i]}N</strong></div>`).join('')}</div>`).join('')}
+const cm=v=>Math.round(v*UM*100);
+const modes=t=>/一緒|両方|協力|同時|伸筋[と＋+も]*屈筋|屈筋[と＋+も]*伸筋/.test(t)?['co']:/伸筋/.test(t)?['ext']:/内圧だけ|圧だけ/.test(t)?['only']:/引くだけ|引っ張/.test(t)?['pull']:/屈筋|内圧/.test(t)?['press']:null;
+const norm=t=>t.normalize('NFKC').replace(/キログラム|キロ|㎏|KG|Kg/g,'kg').replace(/ニュートン/g,'N').replace(/([一二三四五六七八九])(?=個|つ|kg)/g,m=>'一二三四五六七八九'.indexOf(m)+1).replace(/おもり|オモリ|錘|重し/g,'重り').replace(/筋力/g,'筋肉の力').replace(/\s+/g,'');
+// [当てはまる言葉, 答え]。上から順に調べる
+const FAQ=[
+  [/(ジャンプ|跳|飛)/,t=>/ボタン|ない|無い|消/.test(t)&&/伸筋/.test(t)?'伸筋モデルでは、イメージのジャンプは外してあります。ジャンプのボタンは屈筋モデルにあります。':'「しくみ」で伸筋だけのときに少し浮くのは計算結果です。伸筋は立ち切るまで同じように引き続け、止めるものがないので、勢いで約3.5cm浮きます（重りなし）。「動き」のジャンプや跳ね回るはイメージで、計算結果ではありません。'],
+  [/(体重|テーブル.*(重さ|何kg)|何kg.*テーブル|犬.*(重|kg))/,()=>`テーブルは${KGT}kgです。犬の体重にあたります。重りは1個${KGW}kgで、最大5個のせると全体で${KGT+KGW*5}kgになります。頭としっぽの重さは計算に入れていません。`],
+  [/(重り|1個).*(何kg|重さ|いくつ)|(重さ|何kg)$/,()=>`重りは1個${KGW}kg、テーブルは${KGT}kgです。`],
+  [/(高さ|背|身長|大き|サイズ|長さ|幅|何cm|何センチ)/,t=>/筋肉|伸筋|屈筋|縮/.test(t)?`伸筋は、しゃがんだ所から立つまでに約${cm(ESL.slice(15,91).reduce((a,b)=>a+b*rad,0))}cm縮みます。屈筋の中身は、100%の収縮で${SHORT*100}%短くなります。今の長さは「しくみ」の拡大図の下に出ます。`:`天板の上までの高さは、立った状態で約${cm(L+.43)}cm、一番しゃがんだ状態で約${cm(HMIN+.43)}cmです。脚は${cm(L)}cm、天板は長さ${cm(2*X+.5)}cm、幅は約1mです。頭を付けると、立った状態で約144cmになります。`],
+  [/関節.*(力|負担|負荷|押)|負担|負荷/,t=>{const r=Object.fromEntries(jrows(0).map(x=>[x.m,x.f])),z=/なくな|無くな|ゼロ|0に|減/.test(t);return(/どっち|どちら|どこ|どの/.test(t)?(/伸筋/.test(t)?'付け根の関節（テーブルと脚の間）です。':/屈筋/.test(t)?'付け根と足首の両方です。':''):'')+(z?'ゼロにはなりませんが、大きく減ります。体の重さと腱の力は残ります。':'')+`重りなしで脚1本の関節を押す力は、内圧で立つ屈筋が付け根 約${r.press[0]}N・足首 約${r.press[1]}N、伸筋だけが付け根 約${r.ext[0]}N・足首 約${r.ext[1]}N、屈筋の引くだけが付け根 約${r.pull[0]}N・足首 約${r.pull[1]}N、伸筋と屈筋が一緒だと付け根 約${r.co[0]}N・足首 約${r.co[1]}Nです。伸筋は付け根だけ、屈筋は付け根と足首の両方をまたぎます。袋が筋肉の力を受け止めるという仮定の値で、測った値ではありません。`}],
+  [/(何N|N$|N\?|筋肉の力|引く力|強さ|力は)/,()=>`筋肉が引く力は1本${FN}Nです（約${Math.round(FN/9.8)}kgの物を支える力）。伸筋も屈筋も同じです。内圧の強さは、${FN}Nの筋肉が縮む仕事と同じ大きさにしてあります。`],
+  [/(速|スピード)/,()=>'筋肉は、速く縮むほど出せる力が落ちるように計算しています。縮む最大の速さは、1秒に筋肉の長さの6倍という仮の値です。止まる角度には影響しません。'],
+  [/(仮定|仮の|本当|正し|正確|信用|実際|根拠|計算結果|演出|イメージ)/,()=>'「しくみ」の画面の角度は計算結果です。「動き」の画面の動きはイメージです。計算に使う重さ、筋肉の力、付く位置、内圧が角度で変わる様子は、説明用に決めた仮の値で、測った値ではありません。'],
+  [/(腱|二関節|2関節|つま先)/,()=>'屈筋はテーブルの下面の関節近くに付き、腱になって足首を回り、つま先に付く2関節筋です。中身が縮むと腱は少し伸び、腱が付いている袋の内圧が上がります。「内圧だけ」では、腱のたるみは筋肉が巻き上げ、腱に力はかからないと仮定しています。'],
+  [/(違い|比べ|どっち|どちら|強い)/,()=>{const a=limit('press'),b=limit('ext');return`しゃがんだ所から立てる重りの限界は、屈筋（収縮して内圧が上がる）が約${Math.floor(a*10)/10}kg、伸筋だけが約${Math.floor(b*10)/10}kgです。内圧はしゃがんだ所で強く、伸筋は立つ手前で強いという違いがあります。筋肉がする仕事の量は、ほぼ同じにそろえてあります。`}],
+  [/(内圧だけ|圧だけ)/,()=>`内圧だけだと、重りなしと1個（${KGW}kg）は立ち、2個は${stopAt('only',2*KGW)}°、3個は${stopAt('only',3*KGW)}°で止まります。`+WHY.only+'腱のたるみは筋肉が巻き上げ、腱に力はかからないと仮定しています。'],
+  [/(引くだけ|引っ張)/,()=>WHY.pull],
+  [/(内圧)/,()=>'筋肉の中身が袋の中で縮むと太くなり、袋の内側の圧力（内圧）が上がります。その圧力が関節を開く向きに働いて、脚が立つ、というのがこのモデルの考え方です。'+WHY.press],
+  [/(一緒|両方|協力|同時|中腰)/,()=>WHY.co],
+  [/伸筋/,()=>'伸筋は関節の外側にある筋肉です。脚の外側から関節の外を回ってテーブルの端に付き、縮むと関節を伸ばして立たせます。'+WHY.ext],
+  [/(屈筋|仕組み|しくみ|立つ|立て|なぜ|どうして)/,()=>'屈筋は関節の内側にある筋肉です。引くだけだと30°で止まりますが、中身が縮んで袋の内圧が上がると、関節が開いて立ちます。'],
+  [/(頭|しっぽ|尻尾)/,()=>'「動き」の画面では右下、「しくみ」では「木を透かす」の隣のボタンで、頭としっぽを付けたり取ったりできます。見た目だけなので、計算は変わりません。'],
+  [/(回|拡大|大きく|小さく|操作|使い方|動か)/,()=>'テーブルは、1本指でなぞると回り、2本指で大きさが変わります。「動き」のボタンで犬のように動き、「しくみ」で収縮の強さや重りを変えられます。右上で屈筋と伸筋を切り替えます。'],
+  [/(犬|のび|お座り|ブルブル)/,()=>'テーブルを4本足の動物に見立てています。前足を前に伸ばすと「のび」、後ろ足をゆるめると「お座り」になります。この動きはイメージです。']];
+function answer(raw){const t=norm(raw),why=/なぜ|なんで|どうして|理由/.test(t),F=(t.match(/(\d+(?:\.\d+)?)N/)||[])[1],kg=(t.match(/(\d+(?:\.\d+)?)kg/)||[])[1],n=(t.match(/(\d+)(?:個|つ)/)||[])[1],none=/重り(なし|無し|がない|ゼロ)/.test(t);
+  const ms=modes(t)||(/中腰/.test(t)&&why?['co']:['press','ext','co']),f=F?Math.min(1e5,Math.max(1,+F)):FN,fs=F?`筋肉の力が1本${f}Nなら、`:'';
+  if(/今|現在/.test(t)&&/角度|状態|何度/.test(t)&&!kg&&!n)return{a:`今は、右の前足の関節が${Math.round(legs[1].phi/rad)}°です。「${$('state').textContent}」と出ています。`};
+  if(/(何(kg|個)|どこ|どれくらい).*(まで|立|持|耐|の[せる])|限界|最大/.test(t)&&!/体重/.test(t)){
+    const L2=ms.map(m=>{const x=limit(m,f);return`${MN[m]}：${x===null||x<0?'重りなしでも立てません':'重り 約'+(Math.floor(x*10)/10)+'kgまで'}`});return{a:fs+'しゃがんだ所から立てる限界です。',li:L2}}
+  if(kg||n||none||F&&/立|持|角度|止|中腰|上が/.test(t)){const tot=/体重|全体|合計|犬|テーブル/.test(t)&&kg,load=tot?+kg-KGT:none?0:kg?+kg:n?n*KGW:0;
+    if(KGT+load<=0||load>5000)return{a:'その重さでは計算できません。1kgから5000kgの間で聞いてください。'};
+    const r=ms.map(m=>[m,stopAt(m,load,f)]),go=!F&&Number.isInteger(load/KGW)&&load>=0&&load<=5*KGW?{m:ms[0],n:load/KGW}:null;
+    return{a:fs+(tot?`全体の重さが${+kg}kgのとき`:load?`重り${load}kg${load%KGW||load/KGW>5?'':'（'+load/KGW+'個）'}のとき`:'重りなしのとき')+'、しゃがんだ所から100%で縮めた結果です。',li:r.map(([m,d])=>`${MN[m]}：${d}°。${word(d)}`),b:why||ms.length===1?r.filter(([m,d])=>d<=85).map(([m])=>WHY[m]).join(''):'',go}}
+  for(const[re,fn]of FAQ)if(re.test(t))return{a:fn(t)};
+  return{a:'その質問には、まだ答えを持っていません。重さ、高さ、筋肉の力、立てる重り、内圧、伸筋と屈筋の違いなどに答えられます。言い方を変えて聞いてみてください。',no:true}}
+$('chips').innerHTML=['伸筋だけだと何キロまで立てる？','重り2個で立てる？','なぜ一緒に縮むと中腰？','筋肉が1000Nなら何キロまで？','関節の負担はなくなる？','計算の仮定は？'].map(t=>`<button type="button">${t}</button>`).join('');
+function ask(t){t=t.trim().slice(0,200);if(!t)return;let r;try{r=answer(t)}catch(e){console.error(e);r={a:'計算の途中で失敗しました。もう一度聞いてください。'}}
+  const d=document.createElement('article'),el=(n,x)=>{const e=document.createElement(n);e.textContent=x;d.append(e);return e};el('h3',t);el('p',r.a);
+  if(r.li){const u=el('ul','');for(const x of r.li){const i=document.createElement('li');i.textContent=x;u.append(i)}}if(r.b)el('p',r.b);
+  if(r.go)el('button','この条件をテーブルで見る').addEventListener('click',()=>{const E=r.go.m==='ext'||r.go.m==='co';next=null;if(G.act)endAct();if(isE()!==E)model(E?'ext':'flex');tab('how');$('m'+r.go.m).click();$('w'+r.go.n).click();$('up').click();if(!E){Object.assign(q,{y:HMIN,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=0)}});
+  $('log').prepend(d);while($('log').children.length>30)$('log').lastChild.remove();$('panel').scrollTop=0;G.dirty=true;return r}
+$('askf').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value);$('askq').value='';$('askq').blur()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+
+let sig='';
+function paint(){const A=G.act,s=[q.y,q.a,q.b,...legs.map(l=>l.p)].map(v=>v.toFixed(4)).join()+S.mode+S.load+S.xray+(A?A.t+clock:'');
+  if(s===sig&&!G.dirty)return;sig=s;G.dirty=false;draw3();const tb=document.body.dataset.tab;
+  if(tb==='how'){cut();joints()}else if(tb==='move')legs.forEach((l,i)=>{const b=$('mb'+i);b.style.width=(l.p*100).toFixed(1)+'%';b.style.background=mix(l.p)});
+  if(A){const m=A.k==='sit'&&A.up?'縮めると、立つ':isE()?ACTS[A.k][4].replace('屈筋','伸筋'):ACTS[A.k][4];if(m!==txt)$('state').textContent=txt=m}else say()}
+function start(d){
+  if(d&&d.s)Object.assign(S,d.s);else S.p=100;
+  try{init3()}catch(e){console.error(e);$('state').textContent='この画面では3Dを表示できません'}
+  ui();ui2();anim();mui();tab(d&&d.tab||'how');Object.assign(q,{y:HMAX-.001});legs.forEach(l=>l.p=S.p/100);if(calm)for(let i=0;i<9600;i++)step(1/960);
+  document.fonts?.ready.then(()=>G.dirty=true);let last=performance.now();
+  (function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;tick(dt);requestAnimationFrame(loop)})(last)}
+function tick(dt){clock+=dt;if(G.act)pose3(dt);if(!G.act)for(let i=0,n=Math.round(dt*960);i<n;i++)step(1/960);if(G.root){pet(dt);paint()}}
+$('t_how').addEventListener('input',()=>G.dirty=true);$('t_how').addEventListener('click',()=>G.dirty=true);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S,tab:document.body.dataset.tab}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+window.__p={ask,answer,S,q,legs,G,play,tab,run:(s,h=1/60)=>{for(let i=0;i<s/h;i++)tick(h)}};
+
+}</script></body></html>
