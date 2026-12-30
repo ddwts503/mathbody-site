@@ -46,6 +46,47 @@ const CB0 = Math.round(around(bodyShape(1, 90, 80, 94), BZ));
 const hips = new Map(); function hipOf(cc, cw, cb) { const k = [cc, cw, cb].join(); if (!hips.has(k)) { if (hips.size > 500) hips.clear(); let a = 30, b = 200; for (let i = 0; i < 30; i++) { const h = (a + b) / 2; around(bodyShape(1, cc, cw, h), BZ) < cb ? a = h : b = h } hips.set(k, (a + b) / 2) } return hips.get(k) }
 const bellyRound = (q, cc, cw, cb) => around(bodyShape(q, cc, cw, hipOf(cc, cw, cb)), BZ);
 
+// 面 o の一部 [from, to] を高さ y で切った線。つながった順の [x, z] の並びと、その所の色
+function cutMesh(o, [from, to], y) {
+  y += 1.7e-4; const S = [], at = new Map(), c = [0, 0, 0], key = p => p[0].toFixed(4) + ',' + p[1].toFixed(4);
+  for (let i = from; i < to; i += 27) {
+    const a = o[i + 1] > y, b = o[i + 10] > y, d = o[i + 19] > y; if (a === b && b === d) continue; const P = [];
+    for (const [m, n, u, v] of [[0, 9, a, b], [9, 18, b, d], [18, 0, d, a]]) if (u !== v) { const l = i + (u ? n : m), h = i + (u ? m : n), k = (y - o[l + 1]) / (o[h + 1] - o[l + 1]); P.push([lerp(o[l], o[h], k), lerp(o[l + 2], o[h + 2], k)]) }
+    const e = [P[0], P[1], key(P[0]), key(P[1])]; if (e[2] === e[3]) continue; for (const k of [e[2], e[3]]) at.has(k) ? at.get(k).push(e) : at.set(k, [e]); S.push(e); for (let k = 0; k < 3; k++) c[k] += o[i + 6 + k] * 255
+  }
+  const lines = [], walk = (k, L) => { for (; ;) { const e = at.get(k).find(e => !e.u); if (!e) return; e.u = 1; const f = e[2] === k; L.push(f ? e[1] : e[0]); k = f ? e[3] : e[2] } };
+  for (const e of S) if (!e.u) { e.u = 1; const A = [e[0], e[1]], B = []; walk(e[3], A); walk(e[2], B); lines.push(B.reverse().concat(A)) }
+  return { lines, col: c.map(v => Math.round(v / (S.length || 1))) }
+}
+// 3枚の輪切りを描く。上から見て、上が前。背中の位置をそろえ、3枚とも同じ縮尺
+function drawCuts(cv, W, H, C, L) {
+  const g = cv.g, head = 20, foot = 18, rh = (H - foot) / 3, ext = c => { const x = c.line.map(p => p[0]), z = c.line.map(p => p[1]); return [Math.max(...x) - Math.min(...x), Math.max(...z) - c.back] };
+  const sz = C.flatMap(c => [ext(c), ext(c.was)]), sc = Math.min((W - 14) / Math.max(...sz.map(e => e[0])), (rh - head - 8) / Math.max(...sz.map(e => e[1]), 33)), px = sc / 5; cv.k = 1;
+  C.forEach((c, i) => {
+    const base = i * rh + head + 2 + (rh - head - 8 + Math.max(...sz.slice(i * 2, i * 2 + 2).map(e => e[1])) * sc) / 2, col = [CHEST, WAIST, LOWER][i], P = (p, b = c.back) => [W / 2 - p[0] * sc, base - (p[1] - b) * sc], M = l => l.map(p => P(p));
+    const shape = (l, f, s, w = 1) => { if (l.length < 3) return; const q = M(l); cv.poly(q, f); if (s) cv.line(q.concat(q.slice(0, 2)), s, w) }, each = (o, fn) => o.forEach((r, k) => r.lines.forEach(l => fn(l, r.col, k)));
+    // 内側へ d cm 寄せる(筋肉を皮ふの内側に置く)
+    const mid = (Math.max(...c.skin.map(p => p[1])) + c.back) / 2, inward = (l, d) => l.map(([x, z]) => { const r = Math.hypot(x, z - mid) || 1, k = (r - d) / r; return [x * k, mid + (z - mid) * k] }), live = (l, O, K) => l.map(([x, z]) => [O[0] + (x - O[0]) * K[0], O[2] + (z - O[2]) * K[2]]);
+    const fat = mix(SKIN, [255, 240, 215], .5), edge = mix(SKIN, INK, .3); if (!i) each(c.bust, l => shape(l, fat, edge, 1.5)); shape(c.skin, fat, i ? null : edge, 1.5);
+    if (!i) {
+      each(c.bust, l => cv.poly(M(l), fat)); each(c.gland, (l, k) => shape(l, mix(k, fat, .25)));
+      shape(c.wall, mix(BG, CHEST, .13)); cv.line(M(c.wall), MUS, 1.1 * sc); const w = c.wall; for (let k = 5; k < 116; k += 11) { const r = M(w.slice(k, k + 6)); cv.line(r, BD, 1.35 * sc); cv.line(r, BONE, .95 * sc) }
+      const f = Math.max(...w.map(p => p[1])); cv.poly(M([[-2.4, f + .8], [2.4, f + .8], [1.9, f - .7], [-1.9, f - .7]]), BONE);
+      for (const [n, sd] of [['lungR', -1], ['lungL', 1]]) each(c[n], (l, k) => shape(live(l, [6 * sd, 0, L.H[2] - 3], L.lung), k, mix(k, INK, .3)));
+      each(c.vess, (l, k) => shape(l, k, mix(k, INK, .35)));
+      each(c.heart, (l, k, n) => { const h = live(l, L.H, n < 1 ? L.hv : L.ha); shape(h, k, mix(k, INK, .4)); if (n) return; const z = [0, 1].map(j => (Math.max(...h.map(p => p[j])) + Math.min(...h.map(p => p[j]))) / 2), D = 1 - .35 * L.vent; for (const [dx, dz, s] of [[.42, -.3, .36], [-.36, .34, .34]]) { const e = h.map(p => [z[0] + (p[0] - z[0]) * s * D, z[1] + (p[1] - z[1]) * s * D]), a = Math.max(...h.map(p => p[0])) - z[0], b = Math.max(...h.map(p => p[1])) - z[1]; cv.poly(M(e.map(p => [p[0] + dx * a, p[1] + dz * b])), [104, 18, 28]) } });
+      for (const sd of [0, 2]) { const a = c.pecs[sd], b = c.pecs[sd + 1]; if (a && b && a.lines[0] && b.lines[0]) { const u = a.lines[0], v = b.lines[0], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), w = d(u.at(-1), v[0]) < d(u.at(-1), v.at(-1)) ? v : v.slice().reverse(), k = mix(a.col, INK, .06); shape(inward(u.concat(w), 2.7), k, mix(k, INK, .35)) } }
+    } else { cv.line(M(c.wall), MUS, 1.5 * sc); each([c.inn[1]], (l, k) => shape(l, k, mix(k, INK, .3))) }
+    // 背中の筋肉と背骨
+    for (const n of [2, 5]) each([c.inn[n]], (l, k) => cv.line(M(inward(l, 1.9)), k, 1.3 * sc)); const b = c.back; if (i) for (const sd of [-1, 1]) cv.poly(ell(...P([sd * 3.6, b + 2.4]), 2.4 * sc, 1.3 * sc, 30), MUS);
+    for (const [e, k] of [[.3, BD], [0, BONE]]) { cv.poly(ell(...P([0, b + 4.7]), (2.3 + e) * sc, (1.8 + e) * sc, 40), k); cv.poly(M([[-1.4 - e, b + 3.4], [1.4 + e, b + 3.4], [.4 + e, b + 1.1 - e], [-.4 - e, b + 1.1 - e]]), k) } cv.poly(ell(...P([0, b + 2.9]), .7 * sc, .55 * sc, 20), BD);
+    // 測る線。細い線は、つぶれた形の時
+    cv.line(M(c.line), col, Math.max(2, .55 * sc)); if (L.q < .97) cv.line(c.was.line.map(p => P(p, c.was.back)), INK, 1.2);
+    cv.text(W / 2, i * rh + 11, `${['バストトップ', 'ウエスト', '下っ腹'][i]} ${c.len.toFixed(1)}cm`, W < 190 ? 12 : 14, mix(col, INK, .25))
+  });
+  cv.text(W / 2, H - 9, '輪切り（上が前）', 12, SUB, 'center', 500)
+}
+
 class Body3D {
   constructor(canvas) {
     this.c = canvas; const g = this.g = canvas.getContext('webgl', { antialias: true, alpha: false }); if (!g) return;
@@ -67,11 +108,13 @@ float r=1.-n.z,a=A>=1.?1.:mix(A,E,r*r);vec3 H=normalize(L+vec3(0,0,1));c=min(c*d
   }
   // 格子の面。f(i,j) → [x,y,z]、法線は隣どうしから
   grid(o, nu, nv, f, col) {
+    const from = o.length;
     const p = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(f(i / nu, j / nv)); const at = (i, j) => p[Math.min(nu, Math.max(0, i)) * (nv + 1) + Math.min(nv, Math.max(0, j))], wrap = Math.hypot(...[0, 1, 2].map(k => at(nu >> 1, 0)[k] - at(nu >> 1, nv)[k])) < .01, N = [];
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const a = at(i - 1, j), b = at(i + 1, j), c = wrap && j === 0 ? at(i, nv - 1) : at(i, j - 1), d = wrap && j === nv ? at(i, 1) : at(i, j + 1), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); N.push(l > 1e-6 ? n.map(e => e / l) : [0, i < nu / 2 ? -1 : 1, 0]) }
     const cc = p.map((e, k) => { const c = typeof col === 'function' ? col(Math.floor(k / (nv + 1)) / nu, k % (nv + 1) / nv, e) : col; return [c[0] / 255, c[1] / 255, c[2] / 255] });
     const put = (i, j) => { const k = i * (nv + 1) + j, a = p[k], b = N[k], c = cc[k]; o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]) };
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { put(i, j); put(i + 1, j); put(i, j + 1); put(i + 1, j); put(i + 1, j + 1); put(i, j + 1) }
+    (o.parts = o.parts || []).push([from, o.length])
   }
   tube(o, path, r, col, nv = 10) {
     const n = path.length - 1, R = typeof r === 'function' ? r : () => r;
@@ -112,6 +155,7 @@ float r=1.-n.z,a=A>=1.?1.:mix(A,E,r*r);vec3 H=normalize(L+vec3(0,0,1));c=min(c*d
     // 測る所の線。細い線は、つぶれた形の時の大きさ
     const lp = (a, b, z, o, r, c, bp = 0) => this.tube(ring, lin(0, TAU, 73).map(t => [(a + o) * Math.sin(t), z, cen(z) + (b + o) * Math.cos(t) + bp * Math.max(0, Math.cos(t)) ** 1.5]), r, c, 8);
     const tape = (o, off, rr, c) => { const cx = 0, cz = cen(o.y); this.tube(ring, o.path.map(p => { const x = p[0] - cx, z = p[2] - cz, l = Math.hypot(x, z) || 1; return [p[0] + x / l * off, p[1], p[2] + z / l * off] }), rr, c, 8) }; tape(bustTape(q, cc, cw, cb), .35, .55, CHEST); lp(fa(26), fb(26), 26, .35, .55, WAIST, bump(26)); lp(fa(BZ), fb(BZ), BZ, .35, .55, LOWER, bump(BZ)); if (q < .97) { tape(bustTape(1, cc, cw, cb), .3, .2, INK); lp(m1.aw, m1.bw, 26, .3, .2, INK); const s1 = bodyShape(1, cc, cw, hipOf(cc, cw, cb)); lp(s1.fa(BZ), s1.fb(BZ), BZ, .3, .2, INK, s1.bump(BZ)) }
+    this.cut = this.slices(q, cc, cw, cb, bs, { bust, gland, pecs, lungR, lungL, heart, vess, inn });
     const g = this.g; for (const [n, a] of [['skin', skin], ['inn', inn], ['ring', ring], ['cage', cage], ['pecs', pecs], ['gland', gland], ['bust', bust], ['lungR', lungR], ['lungL', lungL], ['heart', heart], ['vess', vess]]) { this.buf[n] = this.buf[n] || g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.buf[n]); g.bufferData(g.ARRAY_BUFFER, new Float32Array(a), g.DYNAMIC_DRAW); this.count[n] = a.length / 9 }
   }
   // 肺: 右(画面の左)は3つ、左は2つに分かれ、左は心臓の分だけへこむ。心臓: 尖った先が本人の左下・前を向く
@@ -148,6 +192,13 @@ float r=1.-n.z,a=A>=1.?1.:mix(A,E,r*r);vec3 H=normalize(L+vec3(0,0,1));c=min(c*d
     tb([[-3.7, 2.5, .1], [-3.6, 6.5, .1], [-3.2, 10.8, -.4]], .95, VEIN); tb([[-3.3, .3, -1], [-3, -3.5, -1.5], [-2.7, -7, -2]], 1, VEIN);
     for (const y of [2.2, .6]) { tb([[1.8, y + .6, -3], [4.2, y + .8, -3]], .42, [196, 84, 80], 8); tb([[-1.8, y + .6, -3], [-4.8, y + .8, -3]], .42, [196, 84, 80], 8) }
     const AIR = [226, 214, 196]; tb([[-.9, 19, -4.4], [-.9, 13, -4.3], [-.9, 7.6, -3.9]], s => .95 + .09 * Math.sin(s * 75), AIR); tb([[-.9, 7.9, -3.9], [-2.8, 5.8, -3.6], [-5.4, 4, -3.4]], s => .72 + .06 * Math.sin(s * 45), AIR, 10); tb([[-.9, 7.9, -3.9], [1.8, 5.6, -3.6], [5.2, 4.2, -3.4]], s => .66 + .06 * Math.sin(s * 45), AIR, 10)
+  }
+  // 輪切り: 立体と同じ形を、バストトップ・ウエスト・下っ腹の高さで切る
+  slices(q, cc, cw, cb, bs, M) {
+    const ring = (s, y, off = 0) => lin(0, TAU, 121).map(t => { const p = s.surf(t, y, off); return [p[0], p[2]] }), s1 = bodyShape(1, cc, cw, hipOf(cc, cw, cb)), T = bustTape(q, cc, cw, cb), T1 = bustTape(1, cc, cw, cb), flat = o => o.path.map(p => [p[0], p[2]]);
+    const all = (o, y) => o.parts.map(r => cutMesh(o, r, y)), one = (s, y, line, len) => ({ s, y, line, len, back: s.surf(Math.PI, y)[2] });
+    const now = [one(bs, T.y, flat(T), T.len), one(bs, 26, ring(bs, 26), bs.m.Cw), one(bs, BZ, ring(bs, BZ), around(bs, BZ))], was = [one(s1, T1.y, flat(T1)), one(s1, 26, ring(s1, 26)), one(s1, BZ, ring(s1, BZ))];
+    return now.map((c, i) => { const y = c.y, r = { ...c, was: was[i], skin: ring(bs, y), wall: ring(bs, y, i ? -1.7 : -2.5), inn: all(M.inn, y) }; return i ? r : { ...r, ...Object.fromEntries(['bust', 'gland', 'pecs', 'lungR', 'lungL', 'heart', 'vess'].map(k => [k, all(M[k], y)])) } })
   }
   // 時刻 t(秒) での、呼吸(1分に約13回)と拍動(1分に約65回)。つぶれた形では、ゆとりが減って動きが小さい
   live(t) {

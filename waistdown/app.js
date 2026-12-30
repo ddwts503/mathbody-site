@@ -1,5 +1,5 @@
 'use strict';
-const $ = i => document.getElementById(i), cv = new Pen($('cv').getContext('2d')), calm = matchMedia('(prefers-reduced-motion:reduce)');
+const $ = i => document.getElementById(i), cv = new Pen($('cv').getContext('2d')), cc = new Pen($('cut').getContext('2d')), calm = matchMedia('(prefers-reduced-motion:reduce)');
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const pct = v => Math.abs(v) < .5 ? '±0%' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(0)}%`;
 
@@ -48,7 +48,7 @@ const QA = [
 // ---- 状態
 const S = { tab: 'how', ch: 0, p: 0, cc: 90, cw: 80, cb: CB0, inside: true, spin: null, auto: null, qa: null }; let B3 = new Body3D($('gl')), shape = true, W = 1, H = 1, dirty = true, t0 = performance.now();
 function fit(box) { const [x, y, w, h] = box, d = Math.min(3, devicePixelRatio || 1), k = Math.min(W / w, H / h) * .97; cv.k = k; cv.g.setTransform(d * k, 0, 0, d * k, d * (W / 2 - k * (x + w / 2)), d * (H / 2 - k * (y + h / 2))) }
-function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height; $('cv').width = Math.round(W * d); $('cv').height = Math.round(H * d); $('gl').width = $('cv').width; $('gl').height = $('cv').height; dirty = true; draw(performance.now()) }
+function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height; $('cv').width = Math.round(W * d); $('cv').height = Math.round(H * d); for (const n of ['gl', 'cut']) { const b = $(n).getBoundingClientRect(); $(n).width = Math.round(b.width * d); $(n).height = Math.round(b.height * d) } dirty = true; draw(performance.now()) }
 new ResizeObserver(size).observe($('stage'));
 function loop(now) { requestAnimationFrame(loop); draw(now) }
 function draw(now) {
@@ -56,7 +56,7 @@ function draw(now) {
   if (S.auto) { const q = clamp((now - S.auto.t) / 4000); S.p = lerp(S.auto.a, S.auto.b, ease(q)); if (q >= 1) S.auto = null; changed() }
   if (S.tab === 'move') {
     if (!B3.g) return; if (S.spin) { const q = clamp((now - S.spin.t) / (calm.matches ? 1 : 600)), e = ease(q); B3.yaw = lerp(S.spin.y, S.spin.y1, e); B3.pitch = lerp(S.spin.p, S.spin.p1, e); if (q >= 1) S.spin = null; dirty = true }
-    if (shape) { B3.build(1 - S.p, S.cc, S.cw, S.cb); shape = false; dirty = true } if (dirty || S.inside) B3.draw(S.inside, now / 1000); dirty = false; return
+    if (shape) { B3.build(1 - S.p, S.cc, S.cw, S.cb); shape = false; dirty = true } if (dirty || S.inside) B3.draw(S.inside, now / 1000); cuts(now / 1000); dirty = false; return
   }
   if (calm.matches && !dirty && !S.auto) return; dirty = false;
   cv.g.setTransform(1, 0, 0, 1, 0, 0); cv.g.fillStyle = css(BG); cv.g.fillRect(0, 0, $('cv').width, $('cv').height);
@@ -64,6 +64,8 @@ function draw(now) {
   const u = (t * .16) % 1, p = calm.matches ? 1 : u < .45 ? ease(u / .45) : u < .55 ? 1 : u < .95 ? 1 - ease((u - .55) / .4) : 0, d = calm.matches ? 0 : u < .45 && u > .03 ? 1 : u > .55 && u < .93 ? 2 : 0;
   if (S.tab === 'how') { fit(CH[S.ch].box); CH[S.ch].draw(t, p, d) } else { const m = MOVE[S.qa === null ? 'belly' : QA[S.qa][2]]; fit(m.box); m.draw(t, p, d, 0) }
 }
+// 身体の横の輪切り
+function cuts(t) { const c = $('cut'), d = Math.min(3, devicePixelRatio || 1), g = cc.g; if (!B3.cut || !c.width) return; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = css(BG); g.fillRect(0, 0, c.width, c.height); g.setTransform(d, 0, 0, d, 0, 0); drawCuts(cc, c.width / d, c.height / d, B3.cut, { ...B3.live(t), H: B3.H, q: B3.q }) }
 // ---- 動き: 1つの身体
 function changed() { shape = true; $('rng').value = Math.round(S.p * 100); paint() }
 function paint() {
