@@ -10,11 +10,13 @@ function oneModel(q, cc = 90, cw = 80) {
 // 筋肉の長さは動画と同じ計算(draw.js)をそのまま使う
 const pecLen = q => pec(q, 1)[1], backLen = q => backmus(q, 1)[2];
 
+// 同じ高さが続く時は、前の答えを使う
+const memo = f => { let a = NaN, v; return z => z === a ? v : (v = f(a = z)) };
 // 身体の外側の形。hip = 腰(高さ10)の断面の周囲
 function bodyShape(q, cc, cw, hc) {
   const m = oneModel(q, cc, cw), S = BODY.solve(q), hip = ab(areaC(hc, 1.4), 1.4), bot = ab(areaC(hc * 90 / 94, 1.4), 1.4), ks = cc / 90;
-  const Z = [-12, 0, 10, 26, 44, 54, 58, 61, 67, 75], fa = pchip(Z, [bot[0] * .95, bot[0], hip[0], m.aw, m.at, 17.2 * ks, 10.5, 6.4, 5.4, 5]), fb = pchip(Z, [bot[1] * .95, bot[1], hip[1], m.bw, m.bt, lerp(8.6, 7.6, q) * ks, 6.6, 5.8, 5.2, 5]);
-  const hx = lerp(1.2, 9.5, q), hz = lerp(78, 75.5, q), bump = z => S.B * Math.exp(-((Math.abs(z - 13) / 10) ** 2.4)), side = z => { const w = Math.max(-12, Math.min(67, z)); return (S.back(w) + S.front(w) - bump(w)) / 2 }, cen = z => z <= 64 ? side(z) : lerp(side(64), hx - 1, ease((z - 64) / 11));
+  const Z = [-12, 0, 10, 26, 44, 54, 58, 61, 67, 75], fa = memo(pchip(Z, [bot[0] * .95, bot[0], hip[0], m.aw, m.at, 17.2 * ks, 10.5, 6.4, 5.4, 5])), fb = memo(pchip(Z, [bot[1] * .95, bot[1], hip[1], m.bw, m.bt, lerp(8.6, 7.6, q) * ks, 6.6, 5.8, 5.2, 5]));
+  const hx = lerp(1.2, 9.5, q), hz = lerp(78, 75.5, q), bump = memo(z => S.B * Math.exp(-((Math.abs(z - 13) / 10) ** 2.4))), side = z => { const w = Math.max(-12, Math.min(67, z)); return (S.back(w) + S.front(w) - bump(w)) / 2 }, cen = memo(z => z <= 64 ? side(z) : lerp(side(64), hx - 1, ease((z - 64) / 11)));
   // th: 0=正面 π=背中。x は見る人から見て右が本人の左
   const surf = (th, z, off = 0) => { const c = Math.cos(th); return [(fa(z) + off) * Math.sin(th), z, cen(z) + (fb(z) + off) * c + bump(z) * Math.max(0, c) ** 1.5] };
   return { m, fa, fb, S, ks, hx, hz, bump, cen, surf }
@@ -49,9 +51,9 @@ const bellyRound = (q, cc, cw, cb) => around(bodyShape(q, cc, cw, hipOf(cc, cw, 
 // 面 o の一部 [from, to] を高さ y で切った線。つながった順の [x, z] の並びと、その所の色
 function cutMesh(o, [from, to], y) {
   y += 1.7e-4; const S = [], at = new Map(), c = [0, 0, 0], key = p => p[0].toFixed(4) + ',' + p[1].toFixed(4);
-  for (let i = from; i < to; i += 27) {
-    const a = o[i + 1] > y, b = o[i + 10] > y, d = o[i + 19] > y; if (a === b && b === d) continue; const P = [];
-    for (const [m, n, u, v] of [[0, 9, a, b], [9, 18, b, d], [18, 0, d, a]]) if (u !== v) { const l = i + (u ? n : m), h = i + (u ? m : n), k = (y - o[l + 1]) / (o[h + 1] - o[l + 1]); P.push([lerp(o[l], o[h], k), lerp(o[l + 2], o[h + 2], k)]) }
+  for (let t = from, I = o.idx; t < to; t += 3) {
+    const i = I[t] * 9, i1 = I[t + 1] * 9, i2 = I[t + 2] * 9, a = o[i + 1] > y, b = o[i1 + 1] > y, d = o[i2 + 1] > y; if (a === b && b === d) continue; const P = [];
+    for (const [m, n, u, v] of [[i, i1, a, b], [i1, i2, b, d], [i2, i, d, a]]) if (u !== v) { const l = u ? n : m, h = u ? m : n, k = (y - o[l + 1]) / (o[h + 1] - o[l + 1]); P.push([lerp(o[l], o[h], k), lerp(o[l + 2], o[h + 2], k)]) }
     const e = [P[0], P[1], key(P[0]), key(P[1])]; if (e[2] === e[3]) continue; for (const k of [e[2], e[3]]) at.has(k) ? at.get(k).push(e) : at.set(k, [e]); S.push(e); for (let k = 0; k < 3; k++) c[k] += o[i + 6 + k] * 255
   }
   const lines = [], walk = (k, L) => { for (; ;) { const e = at.get(k).find(e => !e.u); if (!e) return; e.u = 1; const f = e[2] === k; L.push(f ? e[1] : e[0]); k = f ? e[3] : e[2] } };
@@ -103,18 +105,20 @@ if(M>.5&&M<1.5){c*=.9+.2*ns(W*.55);c=mix(c*.86,c,smoothstep(.0,.13,cell(W*1.35))
 if(M>1.5){c*=.84+.24*ns(vec3(W.x*1.1+W.y*1.2,W.y*.5,W.z*1.1)*1.7);c*=.93+.14*ns(W*6.);sp=.38;}
 vec3 L=normalize(vec3(-.5,.55,.68));float d=.62+.44*max(0.,dot(n,L));if(M>.5)d=.42+.66*max(0.,dot(n,L));
 float r=1.-n.z,a=A>=1.?1.:mix(A,E,r*r);vec3 H=normalize(L+vec3(0,0,1));c=min(c*d+sp*pow(max(0.,dot(n,H)),34.),vec3(1.));gl_FragColor=vec4(c*a,a);}`));
-    g.linkProgram(P); g.useProgram(P); this.u = Object.fromEntries(['R', 'V', 'cy', 'A', 'E', 'M', 'O', 'K', 'K2', 'J'].map(n => [n, g.getUniformLocation(P, n)])); this.buf = {}; this.count = {};
+    g.linkProgram(P); g.useProgram(P); this.u = Object.fromEntries(['R', 'V', 'cy', 'A', 'E', 'M', 'O', 'K', 'K2', 'J'].map(n => [n, g.getUniformLocation(P, n)])); this.buf = {}; this.ix = {}; this.count = {};
     g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); this.yaw = .5; this.pitch = .12
   }
   // 格子の面。f(i,j) → [x,y,z]、法線は隣どうしから
   grid(o, nu, nv, f, col) {
-    const from = o.length;
-    const p = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(f(i / nu, j / nv)); const at = (i, j) => p[Math.min(nu, Math.max(0, i)) * (nv + 1) + Math.min(nv, Math.max(0, j))], wrap = Math.hypot(...[0, 1, 2].map(k => at(nu >> 1, 0)[k] - at(nu >> 1, nv)[k])) < .01, N = [];
-    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const a = at(i - 1, j), b = at(i + 1, j), c = wrap && j === 0 ? at(i, nv - 1) : at(i, j - 1), d = wrap && j === nv ? at(i, 1) : at(i, j + 1), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); N.push(l > 1e-6 ? n.map(e => e / l) : [0, i < nu / 2 ? -1 : 1, 0]) }
-    const cc = p.map((e, k) => { const c = typeof col === 'function' ? col(Math.floor(k / (nv + 1)) / nu, k % (nv + 1) / nv, e) : col; return [c[0] / 255, c[1] / 255, c[2] / 255] });
-    const put = (i, j) => { const k = i * (nv + 1) + j, a = p[k], b = N[k], c = cc[k]; o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]) };
-    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { put(i, j); put(i + 1, j); put(i, j + 1); put(i + 1, j); put(i + 1, j + 1); put(i, j + 1) }
-    (o.parts = o.parts || []).push([from, o.length])
+    const I = o.idx = o.idx || [], from = I.length, base = o.length / 9, m = nv + 1, p = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(f(i / nu, j / nv));
+    const w0 = p[(nu >> 1) * m], w1 = p[(nu >> 1) * m + nv], wrap = Math.hypot(w0[0] - w1[0], w0[1] - w1[1], w0[2] - w1[2]) < .01, fn = typeof col === 'function';
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const k = i * m + j, e = p[k], a = p[i ? k - m : k], b = p[i < nu ? k + m : k], c = p[j ? k - 1 : wrap ? k + nv - 1 : k], d = p[j < nv ? k + 1 : wrap ? k - nv + 1 : k], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z), q = fn ? col(i / nu, j / nv, e) : col, ok = l > 1e-6;
+      o.push(e[0], e[1], e[2], ok ? x / l : 0, ok ? y / l : i < nu / 2 ? -1 : 1, ok ? z / l : 0, q[0] / 255, q[1] / 255, q[2] / 255)
+    }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const k = base + i * m + j; I.push(k, k + m, k + 1, k + m, k + m + 1, k + 1) }
+    (o.parts = o.parts || []).push([from, I.length])
   }
   tube(o, path, r, col, nv = 10) {
     const n = path.length - 1, R = typeof r === 'function' ? r : () => r;
@@ -165,7 +169,7 @@ float r=1.-n.z,a=A>=1.?1.:mix(A,E,r*r);vec3 H=normalize(L+vec3(0,0,1));c=min(c*d
     const lp = (a, b, z, o, r, c, bp = 0) => this.tube(ring, lin(0, TAU, 73).map(t => [(a + o) * Math.sin(t), z, cen(z) + (b + o) * Math.cos(t) + bp * Math.max(0, Math.cos(t)) ** 1.5]), r, c, 8);
     const tape = (o, off, rr, c) => { const cx = 0, cz = cen(o.y); this.tube(ring, o.path.map(p => { const x = p[0] - cx, z = p[2] - cz, l = Math.hypot(x, z) || 1; return [p[0] + x / l * off, p[1], p[2] + z / l * off] }), rr, c, 8) }; tape(bustTape(q, cc, cw, cb), .35, .55, CHEST); lp(fa(26), fb(26), 26, .35, .55, WAIST, bump(26)); lp(fa(BZ), fb(BZ), BZ, .35, .55, LOWER, bump(BZ)); if (q < .97) { tape(bustTape(1, cc, cw, cb), .3, .2, INK); lp(m1.aw, m1.bw, 26, .3, .2, INK); const s1 = bodyShape(1, cc, cw, hipOf(cc, cw, cb)); lp(s1.fa(BZ), s1.fb(BZ), BZ, .3, .2, INK, s1.bump(BZ)) }
     this.cut = this.slices(q, cc, cw, cb, bs, { bust, gland, pecs, lungR, lungL, heart, vess, inn, rhom, trap });
-    const g = this.g; for (const [n, a] of [['skin', skin], ['inn', inn], ['ring', ring], ['cage', cage], ['pecs', pecs], ['gland', gland], ['bust', bust], ['lungR', lungR], ['lungL', lungL], ['heart', heart], ['vess', vess], ['erec', erec], ['rhom', rhom], ['trap', trap], ['rim', rim]]) { this.buf[n] = this.buf[n] || g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.buf[n]); g.bufferData(g.ARRAY_BUFFER, new Float32Array(a), g.DYNAMIC_DRAW); this.count[n] = a.length / 9 }
+    const g = this.g; for (const [n, a] of [['skin', skin], ['inn', inn], ['ring', ring], ['cage', cage], ['pecs', pecs], ['gland', gland], ['bust', bust], ['lungR', lungR], ['lungL', lungL], ['heart', heart], ['vess', vess], ['erec', erec], ['rhom', rhom], ['trap', trap], ['rim', rim]]) { this.buf[n] = this.buf[n] || g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.buf[n]); g.bufferData(g.ARRAY_BUFFER, new Float32Array(a), g.DYNAMIC_DRAW); if (this.count[n] !== a.idx.length) { this.ix[n] = this.ix[n] || g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ix[n]); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(a.idx), g.STATIC_DRAW); this.count[n] = a.idx.length } }
   }
   // 肺: 右(画面の左)は3つ、左は2つに分かれ、左は心臓の分だけへこむ。心臓: 尖った先が本人の左下・前を向く
   organs(LR, LL, HT, VS, fa, fb, cen, q) {
@@ -214,7 +218,7 @@ float r=1.-n.z,a=A>=1.?1.:mix(A,E,r*r);vec3 H=normalize(L+vec3(0,0,1));c=min(c*d
     const q = this.q, air = .5 - .5 * Math.cos(TAU * ((t / 4.6) % 1) ** .85), e = (1 - air) * lerp(.115, .04, q), sm = (a, b, x) => ease((x - a) / (b - a)), f = (t / .92) % 1, vent = sm(.14, .28, f) * (1 - sm(.36, .58, f)), atr = sm(0, .07, f) * (1 - sm(.1, .2, f)), hv = vent * lerp(.13, .075, q), ha = atr * .09 - vent * .03;
     return { air, vent, lung: [1 - .75 * e, 1 - 1.35 * e, 1 - .75 * e], hv: [1 - hv, 1 - hv * .8, 1 - hv], ha: [1 - ha, 1 - ha, 1 - ha] }
   }
-  pass(n) { const g = this.g; g.bindBuffer(g.ARRAY_BUFFER, this.buf[n]);['p', 'n', 'c'].forEach((a, i) => { const l = g.getAttribLocation(this.P, a); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 3, g.FLOAT, false, 36, i * 12) }); g.drawArrays(g.TRIANGLES, 0, this.count[n]) }
+  pass(n) { const g = this.g; g.bindBuffer(g.ARRAY_BUFFER, this.buf[n]);['p', 'n', 'c'].forEach((a, i) => { const l = g.getAttribLocation(this.P, a); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 3, g.FLOAT, false, 36, i * 12) }); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ix[n]); g.drawElements(g.TRIANGLES, this.count[n], g.UNSIGNED_SHORT, 0) }
   draw(inside, t = 0) {
     const g = this.g, w = this.c.width, h = this.c.height, cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), s = Math.min(h / 106, w / 66) * 2;
     g.viewport(0, 0, w, h); g.clearColor(BG[0] / 255, BG[1] / 255, BG[2] / 255, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);

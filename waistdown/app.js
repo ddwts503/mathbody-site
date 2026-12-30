@@ -46,19 +46,18 @@ const QA = [
   ['数字は、測った値なの？', 'いいえ。論文の式などによる計算例で、実測値ではありません。論文は Sato S. A Mathematical Model of Bust-Up and Waist-Down（2026、プレプリント）、DOI: 10.5281/zenodo.19332855 です。', 'tube', 118.8]];
 
 // ---- 状態
-const S = { tab: 'move', ch: 0, p: 0, cc: 90, cw: 80, cb: CB0, inside: false, spin: null, auto: null, qa: null }; let B3 = new Body3D($('gl')), shape = true, W = 1, H = 1, dirty = true, t0 = performance.now();
+const S = { tab: 'move', ch: 0, p: 0, cc: 90, cw: 80, cb: CB0, inside: false, spin: null, auto: null, qa: null }; let B3 = new Body3D($('gl')), shape = true, built = 0, cost = 0, told = 0, W = 1, H = 1, dirty = true, t0 = performance.now();
 function fit(box) { const [x, y, w, h] = box, d = Math.min(3, devicePixelRatio || 1), k = Math.min(W / w, H / h) * .97; cv.k = k; cv.g.setTransform(d * k, 0, 0, d * k, d * (W / 2 - k * (x + w / 2)), d * (H / 2 - k * (y + h / 2))) }
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height; $('cv').width = Math.round(W * d); $('cv').height = Math.round(H * d); for (const n of ['gl', 'cut']) { const b = $(n).getBoundingClientRect(); $(n).width = Math.round(b.width * d); $(n).height = Math.round(b.height * d) } dirty = true; draw(performance.now()) }
 new ResizeObserver(size).observe($('stage'));
 function loop(now) { requestAnimationFrame(loop); draw(now) }
 function draw(now) {
   if (S.tab === 'movie' || !W || !H || document.hidden) return; const t = (now - t0) / 1000;
-  if (S.auto) { const q = clamp((now - S.auto.t) / 4000); S.p = lerp(S.auto.a, S.auto.b, ease(q)); if (q >= 1) S.auto = null; changed() }
-  if (S.tab === 'move') {
-    if (!B3.g) return; if (S.spin) { const q = clamp((now - S.spin.t) / (calm.matches ? 1 : 600)), e = ease(q); B3.yaw = lerp(S.spin.y, S.spin.y1, e); B3.pitch = lerp(S.spin.p, S.spin.p1, e); if (q >= 1) S.spin = null; dirty = true }
-    if (shape) { B3.build(1 - S.p, S.cc, S.cw, S.cb); shape = false; dirty = true } if (dirty || S.inside) B3.draw(S.inside, now / 1000); cuts(now / 1000); dirty = false; return
+    if (S.tab === 'move') {
+    if (S.auto) sway(now); if (!B3.g) return; if (S.spin) { const q = clamp((now - S.spin.t) / (calm.matches ? 1 : 600)), e = ease(q); B3.yaw = lerp(S.spin.y, S.spin.y1, e); B3.pitch = lerp(S.spin.p, S.spin.p1, e); if (q >= 1) S.spin = null; dirty = true }
+    if (shape && (!S.auto || now - built > cost * 2)) { const a = performance.now(); B3.build(1 - S.p, S.cc, S.cw, S.cb); cost = lerp(cost, performance.now() - a, .2); built = now; shape = false; dirty = true } if (dirty || S.inside) B3.draw(S.inside, now / 1000); cuts(now / 1000); dirty = false; return
   }
-  if (calm.matches && !dirty && !S.auto) return; dirty = false;
+  if (calm.matches && !dirty) return; dirty = false;
   cv.g.setTransform(1, 0, 0, 1, 0, 0); cv.g.fillStyle = css(BG); cv.g.fillRect(0, 0, $('cv').width, $('cv').height);
   // しくみ・質問: ゆっくり行ったり来たり
   const u = (t * .16) % 1, p = calm.matches ? 1 : u < .45 ? ease(u / .45) : u < .55 ? 1 : u < .95 ? 1 - ease((u - .55) / .4) : 0, d = calm.matches ? 0 : u < .45 && u > .03 ? 1 : u > .55 && u < .93 ? 2 : 0;
@@ -67,22 +66,27 @@ function draw(now) {
 // 身体の横の輪切り
 function cuts(t) { const c = $('cut'), d = Math.min(3, devicePixelRatio || 1), g = cc.g; if (!B3.cut || !c.width) return; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = css(BG); g.fillRect(0, 0, c.width, c.height); g.setTransform(d, 0, 0, d, 0, 0); drawCuts(cc, c.width / d, c.height / d, B3.cut, { ...B3.live(t), H: B3.H, q: B3.q }) }
 // ---- 動き: 1つの身体
+// ゆっくり行ったり来たり。片道 9秒、端で少し止まる。x は片道の進み具合、d は向き
+const SLOW = 9000, REST = 1500;
+function start(d = S.p > .98 ? -1 : 1) { S.auto = { x: Math.acos(1 - 2 * S.p) / Math.PI, d, rest: S.p < .02 || S.p > .98 ? REST : 0, t: performance.now() }; paint() }
+function sway(now) { const a = S.auto, dt = Math.min(100, Math.max(0, now - a.t)); a.t = now; if (a.rest > 0) { a.rest -= dt; return } a.x = clamp(a.x + a.d * dt / SLOW); S.p = .5 - .5 * Math.cos(Math.PI * a.x); const end = a.x === 0 || a.x === 1; if (end) { a.d = a.x ? -1 : 1; a.rest = REST } shape = true; $('rng').value = S.p * 100; if (end || now - told > 100) { told = now; paint() } }
 function changed() { shape = true; $('rng').value = Math.round(S.p * 100); paint() }
 function paint() {
   const q = 1 - S.p, m = oneModel(q, S.cc, S.cw), z = oneModel(1, S.cc, S.cw), bt = bustTape(q, S.cc, S.cw, S.cb).len, b1 = bustTape(1, S.cc, S.cw, S.cb).len, lb = bellyRound(q, S.cc, S.cw, S.cb), pl = m.pec / z.pec, bl = m.back / z.back, th = m.bt / z.bt, d = v => Math.abs(v) < .05 ? '' : `（${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}）`;
-  $('go').textContent = S.auto ? '止める' : S.p > .5 ? 'つぶれた形に戻す' : '筒にする';
+  $('go').textContent = S.auto ? '止める' : '動かす';
   $('say').textContent = S.p < .02 ? '大胸筋が縮んでバストが垂れ、お腹が出ている' : S.p < .35 ? '大胸筋がゆるみ、乳腺が乗りはじめる' : S.p < .7 ? '胸郭が広がり、中身が上へ引き上げられる' : S.p < .98 ? 'お腹がへこみ、背中も引っ張られなくなる' : '大胸筋が膨らんで乳腺が乗り、ウエストは細く';
   $('rows').innerHTML = [['大胸筋の長さ（前）', pl, pct((pl - 1) * 100) + (pl > 1.01 ? ' ゆるむ' : ''), mix(MUSD, MUS, S.p)], ['背中の筋肉の長さ（後ろ）', bl, pct((bl - 1) * 100) + (bl < .99 ? ' 戻る' : ''), mix(BLUE, MUS, S.p)], ['胸の前後の厚み', th, `${(2 * m.bt).toFixed(1)} cm${d(2 * (m.bt - z.bt))}`, INK],
     ['胸の断面積', m.AT / m.AT0, `${m.AT.toFixed(0)} cm²（${pct((m.AT / m.AT0 - 1) * 100)}）`, CHEST], ['胸囲（バストトップ）', bt / b1, `${bt.toFixed(1)} cm${d(bt - b1)}`, CHEST], ['ウエストの周囲', m.Cw / S.cw, `${m.Cw.toFixed(1)} cm${d(m.Cw - S.cw)}`, WAIST], ['下っ腹の周囲（一番出る所）', lb / S.cb, `${lb.toFixed(1)} cm${d(lb - S.cb)}`, LOWER]].map(([n, r, v, c]) => `<div class="row"><span>${n}</span><b style="color:${css(mix(c, INK, .25))}">${v}</b><i><u style="width:${Math.min(100, r * 68)}%;background:${css(c)}"></u></i></div>`).join('');
   $('ext').textContent = m.belly < -.05 ? `お腹は、前へ出ていた所から ${(-m.belly).toFixed(1)} cm へこむ` : 'ここから始めます'; $('occ').textContent = `${S.cc} cm`; $('ocw').textContent = `${S.cw} cm`; $('ocb').textContent = `${S.cb} cm`; $('rng').setAttribute('aria-valuetext', `筒の形へ ${Math.round(S.p * 100)}%`)
 }
 $('rng').oninput = e => { S.auto = null; S.p = e.target.value / 100; changed() };
-$('go').onclick = () => { S.auto = S.auto ? null : { t: performance.now(), a: S.p, b: S.p > .5 ? 0 : 1 }; paint() };
+$('go').onclick = () => { if (S.auto) { S.auto = null; changed() } else start() };
 for (const [i, k] of [['cc', 'cc'], ['cw', 'cw'], ['cb', 'cb']]) $(i).oninput = e => { S[k] = +e.target.value; changed() };
 $('reset').onclick = () => { S.cc = 90; S.cw = 80; S.cb = CB0; $('cc').value = 90; $('cw').value = 80; $('cb').value = CB0; changed() };
 function look(k) { const [y, p] = VIEW[k]; let y0 = B3.yaw % TAU; while (y0 - y > Math.PI) y0 -= TAU; while (y - y0 > Math.PI) y0 += TAU; S.spin = { t: performance.now(), y: y0, p: B3.pitch, y1: y, p1: p }; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === k) }
 $('views').onclick = e => { const b = e.target.closest('button'); if (b) look(b.dataset.v) };
-$('inside').onclick = () => { S.inside = !S.inside; $('inside').textContent = S.inside ? '表面を見る' : '中身を見る'; dirty = true };
+// 中身を見る時は、行ったり来たりを止める。つまみや「動かす」では、中身は見えたまま
+$('inside').onclick = () => { S.inside = !S.inside; if (S.inside && S.auto) { S.auto = null; changed() } $('inside').textContent = S.inside ? '表面を見る' : '中身を見る'; dirty = true };
 { // 指やマウスで回す
   const c = $('gl'); let g = null; c.onpointerdown = e => { g = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); S.spin = null };
   c.onpointermove = e => { if (!g) return; B3.yaw += (e.clientX - g[0]) * .01; B3.pitch = Math.min(1.4, Math.max(-.15, B3.pitch + (e.clientY - g[1]) * .008)); g = [e.clientX, e.clientY]; dirty = true; for (const b of $('views').children) b.setAttribute('aria-pressed', false) };
@@ -109,4 +113,4 @@ function tab(k) { S.tab = k; document.body.dataset.tab = k; if (k !== 'movie') V
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.id.slice(2)) };
 document.querySelector('nav').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const n = ['move', 'how', 'movie', 'ask'], k = n[(n.indexOf(S.tab) + d + 4) % 4]; tab(k); $('n_' + k).focus() };
 $('panel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.at) seek(+b.dataset.at); else if (b.dataset.mv) { look({ tube: 'half', belly: 'side', chest: 'top' }[b.dataset.mv]); tab('move') } else if (b.dataset.ch) chapter(+b.dataset.ch) });
-$('glerr').hidden = !!B3.g; $('cb').value = CB0; look('half'); paint(); chapter(0); tab('move'); requestAnimationFrame(loop);
+$('glerr').hidden = !!B3.g; $('cb').value = CB0; look('half'); paint(); chapter(0); tab('move'); if (!calm.matches) start(); requestAnimationFrame(loop);
