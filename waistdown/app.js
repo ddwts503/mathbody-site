@@ -73,12 +73,14 @@ function sway(now) { const a = S.auto, dt = Math.min(100, Math.max(0, now - a.t)
 function changed() { shape = true; $('rng').value = Math.round(S.p * 100); paint() }
 function paint() {
   const q = 1 - S.p, m = oneModel(q, S.cc, S.cw), z = oneModel(1, S.cc, S.cw), bt = bustTape(q, S.cc, S.cw, S.cb).len, b1 = bustTape(1, S.cc, S.cw, S.cb).len, lb = bellyRound(q, S.cc, S.cw, S.cb), pl = m.pec / z.pec, bl = m.back / z.back, th = m.bt / z.bt, d = v => Math.abs(v) < .05 ? '' : `（${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}）`;
-  $('go').textContent = S.auto ? '止める' : '動かす';
+  // 文字は変わる時だけ書く。押している途中で書き換えると、Safariではボタンが押せない
+  const go = S.auto ? '止める' : '動かす'; if ($('go').textContent !== go) $('go').textContent = go;
   $('say').textContent = S.p < .02 ? '大胸筋が縮んでバストが垂れ、お腹が出ている' : S.p < .35 ? '大胸筋がゆるみ、乳腺が乗りはじめる' : S.p < .7 ? '胸郭が広がり、中身が上へ引き上げられる' : S.p < .98 ? 'お腹がへこみ、背中も引っ張られなくなる' : '大胸筋が膨らんで乳腺が乗り、ウエストは細く';
   $('rows').innerHTML = [['大胸筋の長さ（前）', pl, pct((pl - 1) * 100) + (pl > 1.01 ? ' ゆるむ' : ''), mix(MUSD, MUS, S.p)], ['背中の筋肉の長さ（後ろ）', bl, pct((bl - 1) * 100) + (bl < .99 ? ' 戻る' : ''), mix(BLUE, MUS, S.p)], ['胸の前後の厚み', th, `${(2 * m.bt).toFixed(1)} cm${d(2 * (m.bt - z.bt))}`, INK],
     ['胸の断面積', m.AT / m.AT0, `${m.AT.toFixed(0)} cm²（${pct((m.AT / m.AT0 - 1) * 100)}）`, CHEST], ['胸囲（バストトップ）', bt / b1, `${bt.toFixed(1)} cm${d(bt - b1)}`, CHEST], ['ウエストの周囲', m.Cw / S.cw, `${m.Cw.toFixed(1)} cm${d(m.Cw - S.cw)}`, WAIST], ['下っ腹の周囲（一番出る所）', lb / S.cb, `${lb.toFixed(1)} cm${d(lb - S.cb)}`, LOWER]].map(([n, r, v, c]) => `<div class="row"><span>${n}</span><b style="color:${css(mix(c, INK, .25))}">${v}</b><i><u style="width:${Math.min(100, r * 68)}%;background:${css(c)}"></u></i></div>`).join('');
   $('ext').textContent = m.belly < -.05 ? `お腹は、前へ出ていた所から ${(-m.belly).toFixed(1)} cm へこむ` : 'ここから始めます'; $('occ').textContent = `${S.cc} cm`; $('ocw').textContent = `${S.cw} cm`; $('ocb').textContent = `${S.cb} cm`; $('rng').setAttribute('aria-valuetext', `筒の形へ ${Math.round(S.p * 100)}%`)
 }
+$('rng').onpointerdown = () => { if (S.auto) { S.auto = null; changed() } };
 $('rng').oninput = e => { S.auto = null; S.p = e.target.value / 100; changed() };
 $('go').onclick = () => { if (S.auto) { S.auto = null; changed() } else start() };
 for (const [i, k] of [['cc', 'cc'], ['cw', 'cw'], ['cb', 'cb']]) $(i).oninput = e => { S[k] = +e.target.value; changed() };
