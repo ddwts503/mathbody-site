@@ -1,0 +1,170 @@
+// 1つの身体: 大胸筋・胸郭・お腹・ウエスト・背中が、1つの値 q (1=つぶれた形、0=筒) でつながって動く立体
+// 胸とウエストの断面は論文の式、背中の丸まりとお腹の張り出しは make_collapse.py、筋肉の長さは make_pec / make_katakori の式
+'use strict';
+const D2R = Math.PI / 180, LOWER = [222, 138, 28];
+// 胸 cc・ウエスト cw は、つぶれた形(縦横比1.6)での周囲(cm)
+function oneModel(q, cc = 90, cw = 80) {
+  const k = lerp(K1, K0, q), AT0 = areaC(cc, K0), AA0 = areaC(cw, K0), AT = areaC(cc, k), AA = AA0 - (AT - AT0), [at, bt] = ab(AT, k), [aw, bw] = ab(AA, k);
+  return { k, AT0, AA0, AT, AA, Cw: CofA(AA, k), Cr: CofA(AA0, k), at, bt, aw, bw, pec: pecLen(q), back: backLen(q), belly: BODY.solve(q).front(13) - BODY.solve(1).front(13) }
+}
+// 筋肉の長さは動画と同じ計算(draw.js)をそのまま使う
+const pecLen = q => pec(q, 1)[1], backLen = q => backmus(q, 1)[2];
+
+// 身体の外側の形。hip = 腰(高さ10)の断面の周囲
+function bodyShape(q, cc, cw, hc) {
+  const m = oneModel(q, cc, cw), S = BODY.solve(q), hip = ab(areaC(hc, 1.4), 1.4), bot = ab(areaC(hc * 90 / 94, 1.4), 1.4), ks = cc / 90;
+  const Z = [-12, 0, 10, 26, 44, 54, 58, 61, 67, 75], fa = pchip(Z, [bot[0] * .95, bot[0], hip[0], m.aw, m.at, 17.2 * ks, 10.5, 6.4, 5.4, 5]), fb = pchip(Z, [bot[1] * .95, bot[1], hip[1], m.bw, m.bt, lerp(8.6, 7.6, q) * ks, 6.6, 5.8, 5.2, 5]);
+  const hx = lerp(1.2, 9.5, q), hz = lerp(78, 75.5, q), bump = z => S.B * Math.exp(-((Math.abs(z - 13) / 10) ** 2.4)), side = z => { const w = Math.max(-12, Math.min(67, z)); return (S.back(w) + S.front(w) - bump(w)) / 2 }, cen = z => z <= 64 ? side(z) : lerp(side(64), hx - 1, ease((z - 64) / 11));
+  // th: 0=正面 π=背中。x は見る人から見て右が本人の左
+  const surf = (th, z, off = 0) => { const c = Math.cos(th); return [(fa(z) + off) * Math.sin(th), z, cen(z) + (fb(z) + off) * c + bump(z) * Math.max(0, c) ** 1.5] };
+  return { m, fa, fb, S, ks, hx, hz, bump, cen, surf }
+}
+// バストの面 f(左右, 大きさ, 乳腺か) → (s: 0=先 1=ふち, v: 一周)
+function bustShape(q, { fa, fb, ks, surf }) {
+  const th0 = lerp(29, 27, q) * D2R, zc = lerp(45.2, 42.6, q), rad = 6.3 * ks, pj = lerp(4.5, 3.3, q) * ks, sag = lerp(.35, 5, q) * ks, R = (fa(44) + fb(44)) / 2;
+  const f = (sd, k, rib) => (s, v) => { const u = v * TAU, b = s * rad * k, h = (1 - s ** 2.5) ** 1.7, P = surf(sd * th0 + sd * b * Math.cos(u) / R, zc + b * Math.sin(u) * 1.05, rib ? .5 : -.12), e = pj * k * h * (1 + rib * (.05 * Math.cos(u * 14) * Math.min(1, s * 3))); return [P[0] + sd * Math.sin(th0) * e, P[1] - sag * k * h ** .9, P[2] + Math.cos(th0) * e] };
+  return { f, zc, rad }
+}
+// 胸囲: バストトップ(一番前へ出る点)の高さで、身体とバストの外側をメジャーのように巻いた長さ
+const tapes = new Map();
+function bustTape(q, cc, cw, cb) {
+  const key = [q.toFixed(4), cc, cw, cb].join(); if (tapes.has(key)) return tapes.get(key);
+  const bs = bodyShape(q, cc, cw, hipOf(cc, cw, cb)), B = bustShape(q, bs), nu = 36, nv = 60, M = [-1, 1].map(sd => { const f = B.f(sd, 1, 0); return lin(0, 1, nu + 1).map(s => lin(0, 1, nv + 1).map(v => f(s, v))) });
+  let top = M[1][0][0]; for (const row of M[1]) for (const p of row) if (p[2] > top[2]) top = p; const y = top[1] - 1e-4, pts = lin(0, TAU, 121).slice(1).map(t => { const p = bs.surf(t, y); return [p[0], p[2]] });
+  const cross = (a, b) => { if ((a[1] - y) * (b[1] - y) < 0) { const k = (y - a[1]) / (b[1] - a[1]); pts.push([lerp(a[0], b[0], k), lerp(a[2], b[2], k)]) } };
+  for (const m of M) for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { if (i < nu) cross(m[i][j], m[i + 1][j]); if (j < nv) cross(m[i][j], m[i][j + 1]) }
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = P => { const h = []; for (const p of P) { while (h.length > 1) { const a = h[h.length - 2], b = h[h.length - 1]; if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break; h.pop() } h.push(p) } h.pop(); return h };
+  const hull = half(pts).concat(half(pts.slice().reverse())); hull.push(hull[0]); const D = [0]; for (let i = 1; i < hull.length; i++) D.push(D[i - 1] + Math.hypot(hull[i][0] - hull[i - 1][0], hull[i][1] - hull[i - 1][1])); const len = D[D.length - 1];
+  let k = 0; const path = lin(0, len, 121).map(d => { while (k < D.length - 2 && D[k + 1] < d) k++; const t = (d - D[k]) / (D[k + 1] - D[k] || 1); return [lerp(hull[k][0], hull[k + 1][0], t), y, lerp(hull[k][1], hull[k + 1][1], t)] });
+  const o = { len, y, path }; if (tapes.size > 400) tapes.clear(); tapes.set(key, o); return o
+}
+// 下っ腹: つぶれた形で一番前へ出る高さ BZ を決め、その高さで身体をぐるっと一周した長さを測る
+const around = (s, z) => plen(lin(0, TAU, 181).map(t => { const p = s.surf(t, z); return [p[0], p[2]] }));
+const BZ = (() => { const s = bodyShape(1, 90, 80, 94); return lin(4, 24, 201).reduce((b, z) => s.surf(0, z)[2] > s.surf(0, b)[2] ? z : b, 4) })();
+const CB0 = Math.round(around(bodyShape(1, 90, 80, 94), BZ));
+// はじめの下っ腹の周囲が cb になる腰の大きさ
+const hips = new Map(); function hipOf(cc, cw, cb) { const k = [cc, cw, cb].join(); if (!hips.has(k)) { if (hips.size > 500) hips.clear(); let a = 30, b = 200; for (let i = 0; i < 30; i++) { const h = (a + b) / 2; around(bodyShape(1, cc, cw, h), BZ) < cb ? a = h : b = h } hips.set(k, (a + b) / 2) } return hips.get(k) }
+const bellyRound = (q, cc, cw, cb) => around(bodyShape(q, cc, cw, hipOf(cc, cw, cb)), BZ);
+
+class Body3D {
+  constructor(canvas) {
+    this.c = canvas; const g = this.g = canvas.getContext('webgl', { antialias: true, alpha: false }); if (!g) return;
+    const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o)); return o }, P = this.P = g.createProgram();
+    // O を中心に、下は K、上は K2 の割合で伸び縮みさせる(J = 切り替わる高さ)
+    g.attachShader(P, sh(g.VERTEX_SHADER, `attribute vec3 p,n,c;uniform mat3 R;uniform vec4 V;uniform float cy;uniform vec3 O,K,K2;uniform vec2 J;varying vec3 N,C,Q;
+void main(){vec3 k=mix(K,K2,smoothstep(J.x,J.y,p.y)),w=O+(p-O)*k,q=R*(w-vec3(0.,cy,0.));N=R*n;C=c;Q=p;gl_Position=vec4(q.x*V.x+V.z,q.y*V.y+V.w,-q.z*.006,1.);}`));
+    g.attachShader(P, sh(g.FRAGMENT_SHADER, `precision highp float;varying vec3 N,C,Q;uniform float A,E,M;
+float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float cell(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z),o=vec3(h(i+g),h(i+g+17.),h(i+g+41.)),d=g+o-f;float l=dot(d,d);if(l<a){b=a;a=l;}else if(l<b)b=l;}return sqrt(b)-sqrt(a);}
+void main(){vec3 n=normalize(N),c=C,W=Q+100.;if(n.z<0.)n=-n;float sp=0.;
+if(M>.5&&M<1.5){c*=.9+.2*ns(W*.55);c=mix(c*.86,c,smoothstep(.0,.13,cell(W*1.35)));c=mix(c,c*vec3(.72,.66,.7),.35*smoothstep(.55,.8,ns(W*1.9)));c*=.95+.1*ns(W*5.);sp=.2;}
+if(M>1.5){c*=.84+.24*ns(vec3(W.x*1.1+W.y*1.2,W.y*.5,W.z*1.1)*1.7);c*=.93+.14*ns(W*6.);sp=.38;}
+vec3 L=normalize(vec3(-.5,.55,.68));float d=.62+.44*max(0.,dot(n,L));if(M>.5)d=.42+.66*max(0.,dot(n,L));
+float r=1.-n.z,a=A>=1.?1.:mix(A,E,r*r);vec3 H=normalize(L+vec3(0,0,1));c=min(c*d+sp*pow(max(0.,dot(n,H)),34.),vec3(1.));gl_FragColor=vec4(c*a,a);}`));
+    g.linkProgram(P); g.useProgram(P); this.u = Object.fromEntries(['R', 'V', 'cy', 'A', 'E', 'M', 'O', 'K', 'K2', 'J'].map(n => [n, g.getUniformLocation(P, n)])); this.buf = {}; this.count = {};
+    g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); this.yaw = .5; this.pitch = .12
+  }
+  // 格子の面。f(i,j) → [x,y,z]、法線は隣どうしから
+  grid(o, nu, nv, f, col) {
+    const p = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(f(i / nu, j / nv)); const at = (i, j) => p[Math.min(nu, Math.max(0, i)) * (nv + 1) + Math.min(nv, Math.max(0, j))], wrap = Math.hypot(...[0, 1, 2].map(k => at(nu >> 1, 0)[k] - at(nu >> 1, nv)[k])) < .01, N = [];
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const a = at(i - 1, j), b = at(i + 1, j), c = wrap && j === 0 ? at(i, nv - 1) : at(i, j - 1), d = wrap && j === nv ? at(i, 1) : at(i, j + 1), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); N.push(l > 1e-6 ? n.map(e => e / l) : [0, i < nu / 2 ? -1 : 1, 0]) }
+    const cc = p.map((e, k) => { const c = typeof col === 'function' ? col(Math.floor(k / (nv + 1)) / nu, k % (nv + 1) / nv, e) : col; return [c[0] / 255, c[1] / 255, c[2] / 255] });
+    const put = (i, j) => { const k = i * (nv + 1) + j, a = p[k], b = N[k], c = cc[k]; o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]) };
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { put(i, j); put(i + 1, j); put(i, j + 1); put(i + 1, j); put(i + 1, j + 1); put(i, j + 1) }
+  }
+  tube(o, path, r, col, nv = 10) {
+    const n = path.length - 1, R = typeof r === 'function' ? r : () => r;
+    // 断面の向きを前の点から引き継ぐ(ねじれ・こぶを防ぐ)
+    let u = null; const fr = path.map((q, i) => { const a = path[Math.max(0, i - 1)], b = path[Math.min(n, i + 1)], t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...t) || 1, T = t.map(e => e / l); if (!u) u = Math.abs(T[1]) > .8 ? [0, 0, 1] : [0, 1, 0]; const d = u[0] * T[0] + u[1] * T[1] + u[2] * T[2]; u = u.map((e, k) => e - d * T[k]); const m = Math.hypot(...u) || 1; u = u.map(e => e / m); return [u, [T[1] * u[2] - T[2] * u[1], T[2] * u[0] - T[0] * u[2], T[0] * u[1] - T[1] * u[0]]] });
+    this.grid(o, n, nv, (s, v) => { const i = Math.round(s * n), a = v * TAU, w = R(s); return [0, 1, 2].map(k => path[i][k] + w * (Math.cos(a) * fr[i][0][k] + Math.sin(a) * fr[i][1][k])) }, col)
+  }
+  ball(o, c, r, col, tilt = 0, extra) { this.grid(o, 20, 28, (s, v) => { const a = (s - .5) * Math.PI, b = v * TAU, x = r[0] * Math.cos(a) * Math.sin(b), y = r[1] * Math.sin(a), z = r[2] * Math.cos(a) * Math.cos(b) + (extra ? extra(a, b) : 0); return [c[0] + x, c[1] + y * Math.cos(tilt) + z * Math.sin(tilt), c[2] + z * Math.cos(tilt) - y * Math.sin(tilt)] }, col) }
+  build(q, cc, cw, cb) {
+    const bs = bodyShape(q, cc, cw, hipOf(cc, cw, cb)), { m, fa, fb, S, ks, hx, hz, bump, cen, surf } = bs, m1 = oneModel(1, cc, cw);
+    const skin = [], inn = [], ring = [], tint = z => mix(mix(SKIN, WAIST, .5 * Math.exp(-(((z - 26) / 5) ** 2))), CHEST, .42 * Math.exp(-(((z - 44) / 5.5) ** 2)));
+    this.grid(skin, 78, 56, (s, v) => surf(v * TAU, lerp(-12, 75, s)), (s, v, p) => tint(p[1])); this.grid(skin, 3, 56, (s, v) => { const p = surf(v * TAU, -12), c = [0, -12, cen(-12)]; return p.map((e, i) => lerp(c[i], e, s)) }, SKIN);
+    this.ball(skin, [0, hz, hx], [7.6, 11.2, 8.8], SKIN, lerp(0, .12, q), (a, b) => 1.9 * Math.exp(-(((a + .08) / .16) ** 2) - ((Math.atan2(Math.sin(b), Math.cos(b)) / .2) ** 2)));
+    const ax = fa(50) + 1.2, az = cen(51) + lerp(-1, 6.2, q) * .9, arm = sd => [[sd * (ax - 1), 53, az], [sd * (ax + 3), 37, az + lerp(0, 2.4, q)]];
+    for (const sd of [-1, 1]) { const [A, B] = arm(sd), P = lin(-.24, 1.18, 22).map(t => A.map((e, i) => lerp(e, B[i], t))); this.tube(skin, P, s => 4.5 * Math.sqrt(Math.max(.0004, s < .2 ? 1 - ((.2 - s) / .2) ** 2 : s > .84 ? 1 - ((s - .84) / .16) ** 2 : 1)), SKIN, 20) }
+    // 骨
+    const cage = [], bust = [], gland = [];
+    for (const zc of [53, 49, 45, 41, 37]) for (const sd of [-1, 1]) this.tube(cage, lin(9, 176, 30).map(t => { const th = sd * t * D2R; return surf(th, zc - 2.6 * Math.cos(th) - lerp(0, 1.6, q) * Math.max(0, Math.cos(th)), -1.9) }), .62, BONE, 8);
+    this.tube(cage, lin(33, 51, 12).map(z => surf(0, z, -1.7)), 1.25, BONE); this.tube(inn, lin(-8, 72, 60).map(z => surf(Math.PI, z, -2.4)), s => 1.15 + .3 * Math.sin(s * 150), BONE);
+    // 肺と心臓、お腹の中身
+    const lungR = [], lungL = [], heart = [], vess = [], pecs = []; this.q = q; this.organs(lungR, lungL, heart, vess, fa, fb, cen, q);
+    const bw = lerp(1, 1.06, q); this.grid(inn, 26, 36, (s, v) => { const z = lerp(1, 29, s), k = Math.sqrt(Math.max(0, 1 - Math.abs(2 * s - 1) ** 3.2)) * .76, th = v * TAU, c = Math.cos(th); return [fa(z) * k * Math.sin(th), z, cen(z) + k * bw * (fb(z) * c + bump(z) * 1.1 * Math.max(0, c) ** 1.5)] }, mix(WAIST, [225, 245, 245], .28));
+    // 大胸筋: 胸の前 → 腕の骨。ゆるむと膨らみ、縮むと短く濃い赤に(本人の考え: 大胸筋が膨らむと、乳腺がその上に乗る)
+    const pl = m.pec / pecLen(0), pc = mix([204, 52, 56], MUSD, q);
+    for (const sd of [-1, 1]) { const arr = arm(sd), T = [arr[0][0] * .9, 48.5, az + 2.5]; for (const face of [0, 1]) this.grid(pecs, 26, 14, (s, v) => { const w = 2 * v - 1, th = sd * lerp(7, 58, s) * D2R, h = lerp(6.6, 1.9, s ** 1.15), z = lerp(44.5, 48.5, s) + w * h, t = face ? .15 : .3 + lerp(2.5, 1, q) * Math.sin(Math.PI * (.12 + .8 * s)) ** .8 * Math.sqrt(Math.max(0, 1 - w * w)), P = surf(th, z, t), u = ease((s - .68) / .32); return [lerp(P[0], T[0], u), lerp(P[1], T[1] + w * 1.6, u), lerp(P[2], T[2] + (face ? 0 : .8), u)] }, (s, v) => mix(pc, WHITE, Math.sin(v * 34) > .75 ? .22 : 0)) }
+    // バスト: 大胸筋に乗る。縮むと土台が下がって垂れ、膨らむと持ち上がる
+    const B = bustShape(q, bs);
+    for (const sd of [-1, 1]) {
+      this.grid(bust, 26, 44, B.f(sd, 1, 0), (s, v, p) => tint(B.zc + s * B.rad * Math.sin(v * TAU))); this.grid(gland, 22, 84, B.f(sd, .8, 1), (s, v) => mix([236, 168, 128], [250, 222, 176], .5 + .5 * Math.cos(v * TAU * 14)))
+    }
+    // 背中と首の筋肉: 引き伸ばされるほど青く、細く
+    const bc = mix(MUS, BLUE, .85 * q), bl = m.back / backLen(0);
+    for (const sd of [-1, 1]) {
+      this.grid(inn, 18, 14, (s, v) => { const w = 2 * v - 1, th = Math.PI - sd * lerp(6, 38, s) * D2R; return surf(th, 47 + w * lerp(10, 7, s), .25 + 1.3 / bl ** 3 * Math.sin(Math.PI * (.1 + .8 * s)) ** .7 * Math.sqrt(Math.max(0, 1 - w * w))) }, (s, v) => mix(bc, WHITE, Math.sin(v * 40) > .75 ? .22 : 0));
+      this.grid(inn, 12, 10, (s, v) => { const w = 2 * v - 1; return surf(Math.PI - sd * lerp(38, 66, s) * D2R, 46.5 + w * lerp(7.5, 3, s), .5 + .5 * Math.sqrt(Math.max(0, 1 - w * w))) }, BONE);
+      this.tube(inn, lin(0, 1, 24).map(t => { const P = surf(Math.PI - sd * lerp(20, 34, t) * D2R, lerp(54, 74, t), .5); return [lerp(P[0], sd * 2.6, ease(t)), P[1], lerp(P[2], hx - 7.4, ease((t - .55) / .45))] }), s => lerp(1.7, 1.25, q) * (.75 + .25 * Math.sin(Math.PI * s)), bc)
+    }
+    // 測る所の線。細い線は、つぶれた形の時の大きさ
+    const lp = (a, b, z, o, r, c, bp = 0) => this.tube(ring, lin(0, TAU, 73).map(t => [(a + o) * Math.sin(t), z, cen(z) + (b + o) * Math.cos(t) + bp * Math.max(0, Math.cos(t)) ** 1.5]), r, c, 8);
+    const tape = (o, off, rr, c) => { const cx = 0, cz = cen(o.y); this.tube(ring, o.path.map(p => { const x = p[0] - cx, z = p[2] - cz, l = Math.hypot(x, z) || 1; return [p[0] + x / l * off, p[1], p[2] + z / l * off] }), rr, c, 8) }; tape(bustTape(q, cc, cw, cb), .35, .55, CHEST); lp(fa(26), fb(26), 26, .35, .55, WAIST, bump(26)); lp(fa(BZ), fb(BZ), BZ, .35, .55, LOWER, bump(BZ)); if (q < .97) { tape(bustTape(1, cc, cw, cb), .3, .2, INK); lp(m1.aw, m1.bw, 26, .3, .2, INK); const s1 = bodyShape(1, cc, cw, hipOf(cc, cw, cb)); lp(s1.fa(BZ), s1.fb(BZ), BZ, .3, .2, INK, s1.bump(BZ)) }
+    const g = this.g; for (const [n, a] of [['skin', skin], ['inn', inn], ['ring', ring], ['cage', cage], ['pecs', pecs], ['gland', gland], ['bust', bust], ['lungR', lungR], ['lungL', lungL], ['heart', heart], ['vess', vess]]) { this.buf[n] = this.buf[n] || g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, this.buf[n]); g.bufferData(g.ARRAY_BUFFER, new Float32Array(a), g.DYNAMIC_DRAW); this.count[n] = a.length / 9 }
+  }
+  // 肺: 右(画面の左)は3つ、左は2つに分かれ、左は心臓の分だけへこむ。心臓: 尖った先が本人の左下・前を向く
+  organs(LR, LL, HT, VS, fa, fb, cen, q) {
+    const PINK = [232, 150, 142], FIS = [150, 74, 78], g01 = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+    for (const sd of [-1, 1]) {
+      const left = sd > 0, zb = 34.5, zt = 57.5, fis = (z, d, b) => { const o = Math.abs(z - (45.5 - d / b * 8.5)) * .8, h = left || d < -b * .12 ? 9 : Math.abs(z - 45.6 - d * .05); return Math.exp(-((Math.min(o, h) / .34) ** 2)) };
+      this.grid(left ? LL : LR, 66, 64, (s, v) => {
+        const cap = Math.min(1, s / .14), t = Math.max(0, (s - .14) / .86), u = v * TAU, co = Math.cos(u), si = Math.sin(u), pw = (e, n) => Math.sign(e) * Math.abs(e) ** n;
+        let z = lerp(zb, zt, t); const zz = Math.min(z, 56), up = Math.max(0, (t - .5) / .5), r = Math.sqrt(Math.max(0, cap * (2 - cap))) * Math.sqrt(Math.max(0, 1 - up ** 2.3)), fr = Math.max(0, si);
+        const lat = Math.min(fa(zz), 15.2 / 17.2 * fa(50)) * .83, med = lerp(2.3, 1.6, t) + (left ? 5.6 : 2.6) * fr ** .7 * g01(z, 41, 6.2), cx = (lat + med) / 2 - up * up * 1.6, rx = (lat - med) / 2, x = cx + rx * r * pw(co, .8), b = fb(zz) * .74, dep = b * Math.sqrt(Math.max(0, 1 - (Math.min(x, lat) / (lat * 1.1)) ** 2)) * pw(si, .85) * r;
+        z += 3.4 * (1 - cap) ** 1.2 * (1 - t) - (1 - t) ** 2 * (dep < 0 ? 2.6 * -dep / b : 0); const k = 1 - .055 * fis(z, dep, b) * r; return [sd * (cx + (x - cx) * k), z, cen(zz) + dep * k]
+      }, (s, v, p) => mix(PINK, FIS, .8 * fis(p[1], p[2] - cen(Math.min(p[1], 56)), fb(Math.min(p[1], 56)) * .74)))
+    }
+    const H = [1, 41.6, cen(42) + fb(42) * .27], kd = lerp(.98, .82, q), at = (x, y, z) => [H[0] + x, H[1] + y, H[2] + z * kd + (cen(H[1] + y) - cen(H[1]))]; this.H = H;
+    const nz = v => { const l = Math.hypot(...v); return v.map(e => e / l) }, a = nz([.62, -.7, .36]), dz = a[2], e2 = nz([-dz * a[0], -dz * a[1], 1 - dz * a[2]]), e1 = nz([a[1] * e2[2] - a[2] * e2[1], a[2] * e2[0] - a[0] * e2[2], a[0] * e2[1] - a[1] * e2[0]]).map((e, i, v) => v[0] < 0 ? -e : e);
+    const RD = [158, 40, 40], RV = [178, 58, 50], FAT = [228, 184, 112], ART = [206, 44, 38], VEIN = [74, 84, 150], AO = [205, 78, 68], PA = [98, 106, 172], LAD = .42, PD = LAD + Math.PI * .95;
+    const da = (x, y) => Math.abs(Math.atan2(Math.sin(x - y), Math.cos(x - y))), groove = (ph, t) => Math.max(g01(da(ph, LAD), 0, .13), .7 * g01(da(ph, PD), 0, .13)) * ease((t - .06) / .12);
+    const hs = (ph, t, off = 0) => { const R = 4.35 * Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, t / .72)) ** 2.1)) * (t > .72 ? 1 - .22 * ((t - .72) / .28) ** 2 : 1) * (t > .94 ? Math.sqrt(Math.max(0, 1 - ((t - .94) / .06) ** 2)) : 1), w = R * (1 - .07 * groove(ph, t) - .05 * g01(t, .9, .03)) * (1 + .05 * Math.cos(ph + 1)) + off, m = 5.2 - 9.8 * t; return at(...[0, 1, 2].map(i => a[i] * m + w * (Math.cos(ph) * e2[i] * .88 + Math.sin(ph) * e1[i]))) };
+    this.grid(HT, 46, 60, (s, v) => hs(v * TAU, s), (s, v) => { const ph = v * TAU, side = Math.atan2(Math.sin(ph - LAD), Math.cos(ph - LAD)); return mix(side < 0 ? RV : RD, FAT, Math.min(.85, .75 * groove(ph, s) + .85 * g01(s, .9, .05) + .15 * g01(s, .75, .1))) });
+    // 心臓の表面の血管(冠動脈・静脈)
+    const on = (pts, r0, r1, c) => { const n = 26, P = lin(0, 1, n).map(k => { const x = k * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(x)), f = x - i; return hs(lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f), .1) }); this.tube(HT, P, s => lerp(r0, r1, s), c, 7) };
+    on([[LAD, .9], [LAD + .05, .6], [LAD - .04, .35], [LAD + .02, .07]], .24, .09, ART); on([[LAD + .1, .88], [LAD + .15, .6], [LAD + .07, .35], [LAD + .12, .12]], .2, .08, VEIN);
+    for (const [t0, p1, t1] of [[.72, 1.15, .42], [.55, .98, .24], [.4, .8, .14]]) on([[LAD, t0], [lerp(LAD, p1, .55), lerp(t0, t1, .4)], [p1, t1]], .15, .05, ART);
+    on([[LAD - .35, .92], [-.5, .9], [-1.2, .89], [-1.9, .9]], .24, .15, ART); on([[-1.05, .89], [-.75, .6], [-.35, .32]], .15, .05, ART); on([[-.62, .89], [-.3, .66], [-.1, .5]], .12, .05, ART); on([[LAD + .05, .92], [1.1, .9], [1.9, .89]], .2, .12, ART); on([[1.5, .89], [1.4, .6], [1.1, .34]], .14, .05, VEIN);
+    // 心房と心耳
+    const lob = (c, r, col, b = .06) => this.ball(HT, at(...c), [r[0], r[1], r[2] * kd], (s, v) => mix(col, FAT, .16 * Math.sin(v * 25 + s * 9) ** 2), .15, (x, y) => b * r[2] * Math.sin(x * 5 + 1) * Math.sin(y * 4));
+    lob([-3.9, 1.7, .1], [2.5, 3.3, 2.7], [150, 48, 56]); lob([-2.2, 3.9, 1.5], [1.7, 1.3, 1.3], [160, 56, 58], .12); lob([.2, 2.6, -2.7], [3.6, 2.7, 2.2], [156, 50, 52]); lob([3.1, 3.5, .5], [1.4, 1.6, 1.2], [166, 58, 56], .14);
+    // 大きな血管、気管
+    const sm = (pts, n = 30) => { const k = pts.map((_, i) => i), f = [0, 1, 2].map(j => pchip(k, pts.map(p => p[j]))); return lin(0, pts.length - 1, n).map(x => at(f[0](x), f[1](x), f[2](x))) }, tb = (pts, r, c, nv = 14) => this.tube(VS, sm(pts), r, c, nv);
+    tb([[-.7, 1.6, .6], [-1.5, 5, 1], [-1.1, 7.8, .5], [.6, 9.1, -1], [2, 8, -2.8], [2.3, 4.5, -4], [1.7, -1, -4.6], [.9, -7, -4.9]], s => lerp(1.4, .95, s), AO);
+    for (const [x, y, z, x1] of [[-.9, 8.3, .1, -2.6], [.3, 9, -.7, .7], [1.3, 8.8, -1.6, 2.7]]) tb([[x, y - .4, z], [(x + x1) / 2, y + 2, z - .3], [x1, y + 4.6, z - .8]], .46, AO, 9);
+    tb([[.5, 1.6, 2.4], [1.3, 4.6, 2], [1.7, 6.3, .3], [2.2, 6.4, -1.2]], s => lerp(1.4, 1, s), PA); tb([[-5.6, 4.6, -1.8], [-2, 5.7, -1.4], [1.8, 6.2, -.9], [5.2, 5.4, -1.8]], s => .5 + .4 * Math.sin(Math.PI * s), PA, 10);
+    tb([[-3.7, 2.5, .1], [-3.6, 6.5, .1], [-3.2, 10.8, -.4]], .95, VEIN); tb([[-3.3, .3, -1], [-3, -3.5, -1.5], [-2.7, -7, -2]], 1, VEIN);
+    for (const y of [2.2, .6]) { tb([[1.8, y + .6, -3], [4.2, y + .8, -3]], .42, [196, 84, 80], 8); tb([[-1.8, y + .6, -3], [-4.8, y + .8, -3]], .42, [196, 84, 80], 8) }
+    const AIR = [226, 214, 196]; tb([[-.9, 19, -4.4], [-.9, 13, -4.3], [-.9, 7.6, -3.9]], s => .95 + .09 * Math.sin(s * 75), AIR); tb([[-.9, 7.9, -3.9], [-2.8, 5.8, -3.6], [-5.4, 4, -3.4]], s => .72 + .06 * Math.sin(s * 45), AIR, 10); tb([[-.9, 7.9, -3.9], [1.8, 5.6, -3.6], [5.2, 4.2, -3.4]], s => .66 + .06 * Math.sin(s * 45), AIR, 10)
+  }
+  // 時刻 t(秒) での、呼吸(1分に約13回)と拍動(1分に約65回)。つぶれた形では、ゆとりが減って動きが小さい
+  live(t) {
+    const q = this.q, air = .5 - .5 * Math.cos(TAU * ((t / 4.6) % 1) ** .85), e = (1 - air) * lerp(.115, .04, q), sm = (a, b, x) => ease((x - a) / (b - a)), f = (t / .92) % 1, vent = sm(.14, .28, f) * (1 - sm(.36, .58, f)), atr = sm(0, .07, f) * (1 - sm(.1, .2, f)), hv = vent * lerp(.13, .075, q), ha = atr * .09 - vent * .03;
+    return { air, vent, lung: [1 - .75 * e, 1 - 1.35 * e, 1 - .75 * e], hv: [1 - hv, 1 - hv * .8, 1 - hv], ha: [1 - ha, 1 - ha, 1 - ha] }
+  }
+  pass(n) { const g = this.g; g.bindBuffer(g.ARRAY_BUFFER, this.buf[n]);['p', 'n', 'c'].forEach((a, i) => { const l = g.getAttribLocation(this.P, a); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 3, g.FLOAT, false, 36, i * 12) }); g.drawArrays(g.TRIANGLES, 0, this.count[n]) }
+  draw(inside, t = 0) {
+    const g = this.g, w = this.c.width, h = this.c.height, cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), s = Math.min(h / 106, w / 66) * 2;
+    g.viewport(0, 0, w, h); g.clearColor(BG[0] / 255, BG[1] / 255, BG[2] / 255, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+    g.uniformMatrix3fv(this.u.R, false, [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); g.uniform4f(this.u.V, s / w, s / h, 0, 0); g.uniform1f(this.u.cy, 38); g.disable(g.BLEND); g.uniform1f(this.u.A, 1);
+    const ONE = [1, 1, 1], def = (m = 0, O = ONE, K = ONE, K2 = K, J = [0, 1]) => { g.uniform1f(this.u.M, m); g.uniform3fv(this.u.O, O); g.uniform3fv(this.u.K, K); g.uniform3fv(this.u.K2, K2); g.uniform2fv(this.u.J, J) }, glass = (n, a, e) => { g.colorMask(false, false, false, false); g.disable(g.BLEND); this.pass(n); g.colorMask(true, true, true, true); g.enable(g.BLEND); g.uniform1f(this.u.A, a); g.uniform1f(this.u.E, e); this.pass(n) };
+    def(); g.uniform1f(this.u.E, 1); if (!inside) { this.pass('skin'); this.pass('bust'); this.pass('ring'); return }
+    this.pass('inn'); this.pass('ring'); const L = this.live(t), H = this.H;
+    // 半透明: 奥から順に。肺を通して心臓が、心臓を通して血管が見える
+    def(2); glass('vess', .7, .95); def(2, H, L.hv, L.ha, [H[1] + 1.4, H[1] + 3.2]); glass('heart', .93, 1);
+    const lung = sd => { def(1, [6 * sd, 55, H[2] - 3], L.lung); glass(sd < 0 ? 'lungR' : 'lungL', .5, .8) }, near = sy > 0 ? -1 : 1; lung(-near); lung(near);
+    def(); glass('cage', .24, .6); glass('pecs', .2, .62); glass('gland', .15, .6); glass('bust', .1, .85); glass('skin', .11, .9)
+  }
+}

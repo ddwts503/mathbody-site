@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="description" content="大胸筋、胸郭、お腹、バスト、背中がつながって動く立体の身体。つまみを動かして、ウエストダウンと肩こりの仕組みを見る、さとう式のアプリです。">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ウエストダウン">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<title>さとう式 ウエストダウンと肩こり</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf7f1">
+<style>
+:root{color-scheme:light;--bg:#faf7f1;--ink:#2b2d36;--sub:#5f616b;--line:#dcd5c7;--soft:#f0ebdf;--teal:#0e6e7a;--red:#b83f39}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;-webkit-tap-highlight-color:transparent}
+header{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 6px}
+h1{margin:0;font-size:18px;font-weight:700;line-height:1.3}h1 span{color:var(--teal)}
+main{display:grid;grid-template:minmax(0,43%) minmax(0,1fr)/minmax(0,1fr);min-height:0}
+#stage{position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vid{display:none;width:100%;height:100%;background:var(--bg);object-fit:contain}
+body[data-tab=movie] #cv{display:none}body[data-tab=movie] #vid{display:block}
+body[data-tab=movie] main{grid-template-rows:auto minmax(0,1fr)}body[data-tab=movie] #stage{aspect-ratio:16/9;max-height:60vh;width:100%}
+body[data-tab=ask] main{grid-template-rows:minmax(0,34%) minmax(0,1fr)}
+#panel{overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px;border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--soft);border:0;border-radius:8px;min-height:46px;padding:8px 12px;line-height:1.35;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(.96)}button:active{filter:brightness(.9)}
+button[aria-pressed=true],button.main{background:var(--teal);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+nav button{background:none;border-radius:0;color:var(--sub);min-height:54px}nav button[aria-selected=true]{color:var(--teal);box-shadow:inset 0 3px var(--teal)}
+h2{font-size:19px;line-height:1.4;margin:16px 0 4px;text-wrap:balance}h3{font-size:16px;margin:0;color:var(--teal);line-height:1.5}p{margin:2px 0 0}
+#story section{padding:12px 0;border-bottom:1px solid var(--line)}
+.link{background:none;color:var(--red);padding:0;min-height:44px;text-align:left;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}
+#chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#chs button{padding:6px 2px}#chs span{display:block;font-size:14px}
+#say{margin:12px 0 0;font-weight:700;min-height:1.65em}
+.sl{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}#lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--teal);touch-action:pan-y;display:block}
+#ctl{display:flex;gap:6px;flex-wrap:wrap}#views{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}#views button{padding:6px 0;font-size:14px}.sz{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-top:6px}.sz output{font-weight:700;font-variant-numeric:tabular-nums}.sz input{grid-column:1/3}#reset{margin-top:4px;font-size:14px}
+#gl,#hint{display:none}#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}body[data-tab=move] #gl,body[data-tab=move] #hint{display:block}body[data-tab=move] #cv{display:none}#hint{position:absolute;left:16px;bottom:8px;margin:0;font-size:13px;color:var(--sub);pointer-events:none}#glerr{position:absolute;inset:40% 16px auto;text-align:center}body:not([data-tab=move]) #glerr{display:none}body[data-tab=move] main{grid-template-rows:minmax(0,50%) minmax(0,1fr)}
+#rows{margin-top:14px;display:grid;gap:10px;font-variant-numeric:tabular-nums}.row{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:15px;align-items:baseline}.row i{grid-column:1/3;height:14px;border-radius:4px;background:#ebe5d8;position:relative;display:block}.row u{display:block;height:100%;border-radius:4px}.row i::after{content:"";position:absolute;left:68%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+#ext{font-weight:700;margin-top:12px;font-size:15px}small{display:block;font-size:13px;line-height:1.6;color:var(--sub);margin-top:10px}
+#vlist{display:grid;gap:8px}#vlist button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;min-height:54px}#vlist span{font-variant-numeric:tabular-nums;font-weight:500}#vlist button[aria-current=true]{background:var(--teal);color:#fff}
+#qs{display:grid;gap:8px;margin-top:14px}#qs button{text-align:left}#ans{padding-bottom:16px;border-bottom:1px solid var(--line)}#ans h2{margin-top:0}
+@media(min-width:820px),(orientation:landscape) and (max-height:520px){main,body[data-tab=move] main,body[data-tab=movie] main,body[data-tab=ask] main{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(300px,400px)}#panel{border-top:0;border-left:1px solid var(--line);padding:16px 20px 24px}body[data-tab=movie] #stage{aspect-ratio:auto;max-height:none}header{padding-left:24px}h1{font-size:20px}}
+@media(orientation:landscape) and (max-height:520px){header{display:none}nav button{min-height:44px}}
+</style></head><body data-tab="how">
+<header><h1><span>さとう式</span>　ウエストダウンと肩こり</h1></header>
+<main>
+<div id="stage"><canvas id="cv" role="img" aria-label="身体の模式図"></canvas><canvas id="gl" tabindex="0" role="img" aria-label="1つの身体の立体図。指でなぞると回ります"></canvas><p id="hint">なぞると回ります</p><p id="glerr" hidden>この画面では立体を表示できません</p><video id="vid" controls playsinline preload="metadata" poster="poster.jpg?1" src="matome.mp4?1"></video></div>
+<div id="panel">
+<div id="t_how" role="tabpanel" aria-labelledby="n_how"><div id="chs"></div><div id="story"></div><small>さとう式の考え方にもとづく模式図です。</small></div>
+<div id="t_movie" role="tabpanel" aria-labelledby="n_movie" hidden><p id="verr" hidden>動画を読み込めませんでした。画面を開き直してください。</p><div id="vlist"></div><small>全部で7分17秒。押すと、その話から始まります。</small></div>
+<div id="t_move" role="tabpanel" aria-labelledby="n_move" hidden>
+<p id="say"></p><input id="rng" type="range" min="0" max="100" value="0" aria-label="身体の形"><div class="sl"><span>大胸筋が縮んで<br>つぶれた形</span><span style="text-align:right">大胸筋がゆるんで<br>筒の形</span></div>
+<div class="two" style="margin-top:10px"><button id="go" class="main"></button><button id="inside" aria-pressed="true">中を見る</button></div>
+<div id="views"><button data-v="front">正面</button><button data-v="half">ななめ</button><button data-v="side">横</button><button data-v="back">後ろ</button><button data-v="top">上</button></div>
+<div id="rows"></div><p id="ext"></p><small>縦線：はじめの状態</small>
+<h2>サイズを変える</h2>
+<div class="sz"><label for="cc">胸郭の周囲（バストを除く）</label><output id="occ" for="cc"></output><input id="cc" type="range" min="70" max="120" value="90"></div>
+<div class="sz"><label for="cw">はじめのウエスト</label><output id="ocw" for="cw"></output><input id="cw" type="range" min="55" max="110" value="80"></div>
+<div class="sz"><label for="cb">はじめの下っ腹（一番出る所）</label><output id="ocb" for="cb"></output><input id="cb" type="range" min="65" max="140"></div>
+<button id="reset">はじめのサイズに戻す</button>
+<small>論文の式などによる計算例（縦横比 1.6 → 1.1、胸と腹の合計体積は一定）と、さとう式の考え方にもとづく模式図です。実測値ではありません。肺・心臓・バストの動きはイメージです。</small></div>
+<div id="t_ask" role="tabpanel" aria-labelledby="n_ask" hidden><div id="ans" hidden aria-live="polite"></div><div id="qs"></div></div>
+</div></main>
+<nav role="tablist" aria-label="画面"><button id="n_how" role="tab">しくみ</button><button id="n_movie" role="tab">動画</button><button id="n_move" role="tab">動き</button><button id="n_ask" role="tab">質問</button></nav>
+<script src="draw.js?1"></script><script src="body3d.js?1"></script><script src="app.js?1"></script>
+</body></html>
