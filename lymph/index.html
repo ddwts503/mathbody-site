@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>筋肉から皮膚のリンパ管へ</title>
+<meta name="claude:search" content="筋肉が動くと水が毛細血管や毛細リンパ管へ出入りする様子を見る、動く図解アプリ。筋肉の中、筋肉から皮膚へ、毛細リンパ管の3画面と動画解説があり、「筋肉を動かす」「皮膚をずらす」のスイッチやつまみで動かせる。Mac用とWindows用のアプリの案内もある。白地に虫眼鏡の拡大図。">
+<meta name="description" content="筋肉が動くと、間質液が皮膚の毛細リンパ管へ流れていく様子を、動かして見るアプリ。動画解説つき。Mac用とWindows用のアプリもあります。">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#162448;--sub:#5a6280;--line:#d5dbe8;--soft:#eaf0fa;--red:#c41422;--green:#0e7832;--blue:#125cd6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+header{padding:calc(12px + env(safe-area-inset-top,0px)) 20px 6px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline}
+h1{margin:0;font-size:24px;line-height:1.3;font-weight:800}
+#say{margin:0;font-size:16px;font-weight:600;color:var(--sub)}
+#bDl{margin-left:auto;background:var(--ink);color:#fff;font-size:15px;font-weight:700;min-height:44px;padding:6px 18px;border-radius:10px;text-decoration:none;display:flex;align-items:center}
+dialog{border:0;border-radius:16px;padding:24px;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 32px);color:var(--ink);background:#fff}dialog::backdrop{background:rgba(22,36,72,.55)}
+dialog h2{margin:0 0 4px;font-size:22px}dialog p{margin:0 0 12px;font-size:15px}dialog h3{margin:0 0 10px;font-size:19px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:12px 0}.two section{background:var(--soft);border-radius:12px;padding:16px}
+.two button{width:100%;background:var(--blue);color:#fff}.two ol{margin:12px 0 0;padding-left:1.4em;font-size:14px;line-height:1.6}#dlNote{min-height:1.6em;font-weight:700}#dlX{display:block;margin-left:auto}
+main{position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 20px;min-height:72px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--soft);border:0;border-radius:10px;min-height:50px;padding:8px 20px;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(.97)}button:active{filter:brightness(.92)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#bMus[aria-pressed=true]{background:var(--red);color:#fff}#bSkin[aria-pressed=true]{background:var(--green);color:#fff}#bFast[aria-pressed=true]{background:#e8730c;color:#fff}
+#hand{display:flex;align-items:center;gap:10px;flex:1 1 260px;max-width:460px;font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}
+input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--red)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;border-radius:0;color:var(--sub);min-height:58px;padding:6px 4px;line-height:1.3}
+h1 span{display:inline-block}nav button{word-break:keep-all}
+nav button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 4px var(--red)}
+nav button:focus-visible{outline-offset:-3px}
+#mov{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 320px;gap:20px;padding:6px 20px 16px}
+video{width:100%;height:100%;background:#fff;object-fit:contain}
+#list{overflow-y:auto;display:grid;gap:14px;align-content:start}
+#list div{display:grid;gap:4px}
+#list button{padding:0;background:none;text-align:left;display:grid;gap:4px;font-size:15px;line-height:1.4;border-radius:6px}
+#list img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;border:3px solid var(--line)}
+#list button[aria-current=true] img{border-color:var(--red)}
+a{color:var(--blue);font-size:14px;font-weight:600;min-height:32px}
+#copy{position:absolute;right:20px;bottom:4px;margin:0;font-size:13px;color:var(--sub);pointer-events:none}
+@media(max-width:760px),(max-height:480px){#bDl{display:none}}
+@media(max-width:760px){header{padding-inline:14px}h1{font-size:19px}#say{font-size:14px;min-height:3.2em}#bar{padding:8px 14px}button{padding:6px 14px}nav button{font-size:13px}
+#mov{grid-template:minmax(0,46%) minmax(0,1fr)/minmax(0,1fr);padding-inline:14px}#list{grid-template-columns:repeat(3,1fr)}#list button{font-size:13px}a{font-size:12px;white-space:nowrap}#copy{right:14px}}
+@media(max-height:480px){header{padding-block:6px 2px}h1{font-size:17px}#say{font-size:13px;min-height:0}#bar{min-height:0;padding-block:4px}button{min-height:44px}nav button{min-height:44px}}
+</style></head><body data-tab="1">
+<header><h1 id="ttl"></h1><p id="say" aria-live="polite"></p><button id="bDl">アプリをダウンロード</button></header>
+<main>
+ <canvas id="cv" role="img" aria-label="筋肉と毛細血管、毛細リンパ管の動く図"></canvas>
+ <div id="mov" hidden><video id="vid" controls playsinline preload="metadata"></video><div id="list"></div></div>
+ <p id="copy">© 佐藤青児</p>
+</main>
+<div id="bar">
+ <button id="bSkin" aria-pressed="false">皮膚をずらす</button>
+ <button id="bMus" aria-pressed="true">筋肉を動かす</button>
+ <button id="bFast" aria-pressed="true">早送り</button>
+ <label id="hand"><span id="hl">ゆるむ</span><input id="rng" type="range" min="0" max="100" value="0" aria-label="手で動かす"><span id="hr">縮む</span></label>
+</div>
+<nav role="tablist">
+ <button role="tab" data-t="1">① 筋肉の中</button><button role="tab" data-t="2">② 筋肉から<wbr>皮膚へ</button><button role="tab" data-t="3">③ 毛細<wbr>リンパ管</button><button role="tab" data-t="4">動画解説</button>
+</nav>
+<dialog id="dl" aria-labelledby="dlT"><h2 id="dlT">アプリをダウンロード</h2><p>ネットがなくても、動画解説まで見られます。無料、約40MB。</p>
+<div class="two"><section><h3>Mac用</h3><button id="dl_mac">Mac用をダウンロード</button><ol><li>zip を開き、出てきたアプリを「アプリケーション」に入れる</li><li>アプリを開く</li><li>開けないと出たら、「システム設定」→「プライバシーとセキュリティ」→「このまま開く」</li></ol></section>
+<section><h3>Windows用</h3><button id="dl_win">Windows用をダウンロード</button><ol><li>zip を右クリックして「すべて展開」</li><li>フォルダーの中のアプリを開く</li><li>「WindowsによってPCが保護されました」と出たら、「詳細情報」→「実行」</li></ol></section></div>
+<p id="dlNote" role="status"></p><button id="dlX">閉じる</button></dialog>
+<script src="f/paths.js?1"></script><script src="draw.js?1"></script><script src="scene1.js?1"></script><script src="scene2.js?1"></script><script src="scene3.js?1"></script><script src="app.js?1"></script><script src="dl.js?1"></script>
+</body></html>
