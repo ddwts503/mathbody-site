@@ -13,14 +13,26 @@
     get w() { return TALL ? 1040 : 1800 }, h: 960, get left() { return TALL ? 760 : 0 },   // 縦長の画面では右側を大きく見せる
     title: '筋肉から皮膚へ：間質液の流れ（仮説）', skin: false, fast: true,
     hit: [[1404, 186, 58, 3], [1040, 838, 80, 1]],
-    say: (e, de) => e > .5 ? '縮む：コラーゲン線維が引かれ、毛細リンパ管の蓋が開き、間質液が流れ込む' : de < -.05 ? 'ゆるむ：蓋が閉じる' : '筋肉が動くと、間質液が皮膚の毛細リンパ管へ流れると考えています',
+    say: (e, de, S) => S.sp > 1 ? '早送り：筋肉が縮むたびに、間質液が毛細リンパ管へ流れ込む' : e > .5 ? '縮む：コラーゲン線維が引かれ、毛細リンパ管の蓋が開き、間質液が流れ込む' : de < -.05 ? 'ゆるむ：蓋が閉じる' : '筋肉が動くと、間質液が皮膚の毛細リンパ管へ流れると考えています',
     step(dt, S) {
-      const e = S.e, m = S.act, out = (S.fast ? 170 : 14) * m, inn = (S.fast ? 170 : 60) * m + 12; fl += dt * 34 * S.sp; wet += dt * 62 * S.sp;
+      const e = S.e, m = S.act, q = S.sp > 1 ? 3 : 1, out = (S.fast ? 140 : 14) * m, inn = (S.fast ? 140 : 60) * m + 12; S.ft += dt; fl += dt * 34 * q; wet += dt * 62 * q;
       for (const p of P) {
         const v = p.k === 'w' ? 1.3 : 1;
-        if (p.d < p.L - p.hold) p.d += out * v * dt; else if (p.d < p.L + 16) { if (e > .45) p.d += dt * 190 * S.sp * seg(e, .45, .9); else if (p.d < p.L - 9) p.d += out * .12 * dt } else p.d += inn * dt;
+        if (p.d < p.L - p.hold) p.d += out * v * dt; else if (p.d < p.L + 16) { if (e > .45) p.d += dt * 190 * q * seg(e, .45, .9); else if (p.d < p.L - 9) p.d += out * .12 * dt } else p.d += inn * dt;
         if (p.d > p.T - 4) { p.d = 0; p.hold = rnd(8, 60) }
       }
+    },
+    // 速さの印。早送りは動画と同じ形で、はじめ1.3秒は真ん中に大きく出て、右上へ小さく移る。ふだんは右上に「1倍速」
+    mark(t, S) {
+      const mv = seg(S.ft, 1.3, 2.0), al = Math.min(seg(S.ft, 0, .2), seg(S.act, .1, .4)); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (!S.fast) { g.translate(1690, 40); g.beginPath(); g.roundRect(-100, -26, 200, 52, 26); g.fillStyle = '#e8edf6'; g.fill(); g.strokeStyle = '#46526e'; g.lineWidth = 3; g.stroke(); poly([[-76, -12], [-76, 12], [-54, 0]], '#46526e'); g.fillStyle = '#46526e'; g.font = `700 30px ${FONT}`; g.fillText('1倍速', 20, 1) }
+      else if (al > 0) {
+        const k = lerp(1.25, .36, mv), c = '#e25406'; g.globalAlpha = al; g.translate(lerp(this.left + this.w / 2, 1674, mv), lerp(500, 46, mv)); g.scale(k, k);
+        g.beginPath(); g.roundRect(-330, -114, 660, 228, 44); g.fillStyle = '#fff4e4'; g.fill(); g.strokeStyle = c; g.lineWidth = lerp(9, 14, mv); g.stroke();
+        g.globalAlpha = al * (.82 + .18 * Math.sin(t * 8)); for (const i of [0, 1]) { const q = -288 + i * 122 + 9 * Math.sin(t * 6); poly([[q, -88], [q, 88], [q + 122, 0]], c) }
+        g.globalAlpha = al; g.fillStyle = c; g.font = `800 98px ${FONT}`; g.fillText('早送り', 142, 4)
+      }
+      g.restore()
     },
     draw(t, S) {
       const e = S.e, x0_ = this.left; g.save(); g.beginPath(); g.rect(0, -4, this.w, 968); g.clip(); g.translate(-x0_, 0); frame('m', e, 0, 0, 1800, 960);
@@ -34,7 +46,7 @@
       // 流れの向き
       for (const x of [560, 900, 1240]) { g.globalAlpha = .30 + .55 * S.act; arrow(x, 716, x, 566, '#125cd6', 26); g.globalAlpha = 1 }
       for (const [x, y, r, k] of this.hit) { ell(x, y, r, r, null, '#fff', 9); ell(x, y, r, r, null, '#162448', 4); tag(x, y + (k === 3 ? -r - 26 : r - 104 - r), k === 3 ? '③ を見る' : '① を見る', '#fff', { z: 22, al: 'c', bg: '#162448', bd: '#fff' }) }
-      if (S.fast && S.act > .1) { g.globalAlpha = seg(S.act, .1, .4); g.beginPath(); g.roundRect(1560, 14, 226, 66, 12); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#e8730c'; g.lineWidth = 5; g.stroke(); for (const x of [1580, 1608]) poly([[x, 27], [x + 28, 47], [x, 67]], '#e8730c'); g.fillStyle = '#e8730c'; g.font = `800 36px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('早送り', 1650, 49); g.globalAlpha = 1 }
+      this.mark(t, S);
       g.restore()
     }
   }

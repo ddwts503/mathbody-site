@@ -48,8 +48,8 @@ function lens(x, y, r, src, draw) {
   ell(x, y, r, r, null, '#2b3b66', 12); ell(x, y, r, r, null, '#b9c8e4', 5); if (src) ell(src[0], src[1], src[2], src[2], null, '#162448', 4)
 }
 // 動画と同じ絵(12コマ)。u = 0〜1 の途中は、となりのコマを重ねる
-const FR = { m: [], s: [], l: [] };
-for (const k of 'msl') for (let i = 0; i < 12; i++) { const im = new Image(); im.src = `f/${k}${i}.webp`; FR[k].push(im) }
+const FR = { m: [], s: [], l: [], p: [], q: [] };
+for (const k of 'mslpq') for (let i = 0; i < 12; i++) { const im = new Image(); im.src = `f/${k}${i}.webp`; FR[k].push(im) }
 function frame(k, u, ...r) { const v = clamp(u) * 11, i = Math.floor(v), f = v - i, A = FR[k][i], B = FR[k][Math.min(11, i + 1)]; if (A.complete && A.naturalWidth) g.drawImage(A, ...r); if (f > .04 && B.complete && B.naturalWidth) { g.globalAlpha = f; g.drawImage(B, ...r); g.globalAlpha = 1 } }
 const SCENES = {};
 let TALL = false;                                 // 縦長の画面(スマホ)なら true。各画面の並べ方を変える

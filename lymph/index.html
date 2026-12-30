@@ -24,7 +24,7 @@ main{position:relative;overflow:hidden}
 button{font:inherit;font-weight:700;color:var(--ink);background:var(--soft);border:0;border-radius:10px;min-height:50px;padding:8px 20px;cursor:pointer;touch-action:manipulation}
 button:hover{filter:brightness(.97)}button:active{filter:brightness(.92)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#bMus[aria-pressed=true]{background:var(--red);color:#fff}#bSkin[aria-pressed=true]{background:var(--green);color:#fff}#bFast[aria-pressed=true]{background:#e8730c;color:#fff}
+#bMus[aria-pressed=true]{background:var(--red);color:#fff}#bSkin[aria-pressed=true]{background:var(--green);color:#fff}#bPush[aria-pressed=true]{background:#6440b4;color:#fff}#bFast[aria-pressed=true]{background:#e8730c;color:#fff}
 #hand{display:flex;align-items:center;gap:10px;flex:1 1 260px;max-width:460px;font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}
 input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--red)}
 nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -54,8 +54,9 @@ a{color:var(--blue);font-size:14px;font-weight:600;min-height:32px}
 </main>
 <div id="bar">
  <button id="bSkin" aria-pressed="false">皮膚をずらす</button>
+ <button id="bPush" aria-pressed="false">すこし押してずらす</button>
  <button id="bMus" aria-pressed="true">筋肉を動かす</button>
- <button id="bFast" aria-pressed="true">早送り</button>
+ <button id="bFast" aria-pressed="false">早送り</button>
  <label id="hand"><span id="hl">ゆるむ</span><input id="rng" type="range" min="0" max="100" value="0" aria-label="手で動かす"><span id="hr">縮む</span></label>
 </div>
 <nav role="tablist">
@@ -65,5 +66,5 @@ a{color:var(--blue);font-size:14px;font-weight:600;min-height:32px}
 <div class="two"><section><h3>Mac用</h3><button id="dl_mac">Mac用をダウンロード</button><ol><li>zip を開き、出てきたアプリを「アプリケーション」に入れる</li><li>アプリを開く</li><li>開けないと出たら、「システム設定」→「プライバシーとセキュリティ」→「このまま開く」</li></ol></section>
 <section><h3>Windows用</h3><button id="dl_win">Windows用をダウンロード</button><ol><li>zip を右クリックして「すべて展開」</li><li>フォルダーの中のアプリを開く</li><li>「WindowsによってPCが保護されました」と出たら、「詳細情報」→「実行」</li></ol></section></div>
 <p id="dlNote" role="status"></p><button id="dlX">閉じる</button></dialog>
-<script src="f/paths.js?1"></script><script src="draw.js?1"></script><script src="scene1.js?1"></script><script src="scene2.js?1"></script><script src="scene3.js?1"></script><script src="app.js?1"></script><script src="dl.js?1"></script>
+<script src="f/paths.js?2"></script><script src="draw.js?2"></script><script src="scene1.js?2"></script><script src="scene2.js?2"></script><script src="scene3.js?2"></script><script src="app.js?2"></script><script src="dl.js?2"></script>
 </body></html>
