@@ -42,16 +42,16 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--teal);touch
 #qs{display:grid;gap:8px;margin-top:14px}#qs button{text-align:left}#ans{padding-bottom:16px;border-bottom:1px solid var(--line)}#ans h2{margin-top:0}
 @media(min-width:820px),(orientation:landscape) and (max-height:520px){main,body[data-tab=move] main,body[data-tab=movie] main,body[data-tab=ask] main{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(300px,400px)}#panel{border-top:0;border-left:1px solid var(--line);padding:16px 20px 24px}body[data-tab=movie] #stage{aspect-ratio:auto;max-height:none}header{padding-left:24px}h1{font-size:20px}}
 @media(orientation:landscape) and (max-height:520px){header{display:none}nav button{min-height:44px}}
-</style></head><body data-tab="how">
+</style></head><body data-tab="move">
 <header><h1><span>さとう式</span>　ウエストダウンと肩こり</h1></header>
 <main>
-<div id="stage"><canvas id="cv" role="img" aria-label="身体の模式図"></canvas><canvas id="gl" tabindex="0" role="img" aria-label="1つの身体の立体図。指でなぞると回ります"></canvas><canvas id="cut" role="img" aria-label="バストトップ、ウエスト、下っ腹の輪切り。上が前"></canvas><p id="hint">なぞると回ります</p><p id="glerr" hidden>この画面では立体を表示できません</p><video id="vid" controls playsinline preload="metadata" poster="poster.jpg?2" src="matome.mp4?2"></video></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="身体の模式図"></canvas><canvas id="gl" tabindex="0" role="img" aria-label="1つの身体の立体図。指でなぞると回ります"></canvas><canvas id="cut" role="img" aria-label="バストトップ、ウエスト、下っ腹の輪切り。上が前"></canvas><p id="hint">なぞると回ります</p><p id="glerr" hidden>この画面では立体を表示できません</p><video id="vid" controls playsinline preload="metadata" poster="poster.jpg?3" src="matome.mp4?3"></video></div>
 <div id="panel">
-<div id="t_how" role="tabpanel" aria-labelledby="n_how"><div id="chs"></div><div id="story"></div><small>さとう式の考え方にもとづく模式図です。</small></div>
+<div id="t_how" role="tabpanel" aria-labelledby="n_how" hidden><div id="chs"></div><div id="story"></div><small>さとう式の考え方にもとづく模式図です。</small></div>
 <div id="t_movie" role="tabpanel" aria-labelledby="n_movie" hidden><p id="verr" hidden>動画を読み込めませんでした。画面を開き直してください。</p><div id="vlist"></div><small>全部で7分17秒。押すと、その話から始まります。</small></div>
-<div id="t_move" role="tabpanel" aria-labelledby="n_move" hidden>
+<div id="t_move" role="tabpanel" aria-labelledby="n_move">
 <p id="say"></p><input id="rng" type="range" min="0" max="100" value="0" aria-label="身体の形"><div class="sl"><span>大胸筋が縮んで<br>つぶれた形</span><span style="text-align:right">大胸筋がゆるんで<br>筒の形</span></div>
-<div class="two" style="margin-top:10px"><button id="go" class="main"></button><button id="inside" aria-pressed="true">中を見る</button></div>
+<div class="two" style="margin-top:10px"><button id="go" class="main"></button><button id="inside" class="main">中身を見る</button></div>
 <div id="views"><button data-v="front">正面</button><button data-v="half">ななめ</button><button data-v="side">横</button><button data-v="back">後ろ</button><button data-v="top">上</button></div>
 <div id="rows"></div><p id="ext"></p><small>縦線：はじめの状態</small>
 <h2>サイズを変える</h2>
@@ -62,6 +62,6 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--teal);touch
 <small>論文の式などによる計算例（縦横比 1.6 → 1.1、胸と腹の合計体積は一定）と、さとう式の考え方にもとづく模式図です。実測値ではありません。肺・心臓・バストの動きはイメージです。</small></div>
 <div id="t_ask" role="tabpanel" aria-labelledby="n_ask" hidden><div id="ans" hidden aria-live="polite"></div><div id="qs"></div></div>
 </div></main>
-<nav role="tablist" aria-label="画面"><button id="n_how" role="tab">しくみ</button><button id="n_movie" role="tab">動画</button><button id="n_move" role="tab">動き</button><button id="n_ask" role="tab">質問</button></nav>
-<script src="draw.js?2"></script><script src="body3d.js?2"></script><script src="app.js?2"></script>
+<nav role="tablist" aria-label="画面"><button id="n_move" role="tab">動き</button><button id="n_how" role="tab">しくみ</button><button id="n_movie" role="tab">動画</button><button id="n_ask" role="tab">質問</button></nav>
+<script src="draw.js?3"></script><script src="body3d.js?3"></script><script src="app.js?3"></script>
 </body></html>

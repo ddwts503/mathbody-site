@@ -46,7 +46,7 @@ const QA = [
   ['数字は、測った値なの？', 'いいえ。論文の式などによる計算例で、実測値ではありません。論文は Sato S. A Mathematical Model of Bust-Up and Waist-Down（2026、プレプリント）、DOI: 10.5281/zenodo.19332855 です。', 'tube', 118.8]];
 
 // ---- 状態
-const S = { tab: 'how', ch: 0, p: 0, cc: 90, cw: 80, cb: CB0, inside: true, spin: null, auto: null, qa: null }; let B3 = new Body3D($('gl')), shape = true, W = 1, H = 1, dirty = true, t0 = performance.now();
+const S = { tab: 'move', ch: 0, p: 0, cc: 90, cw: 80, cb: CB0, inside: false, spin: null, auto: null, qa: null }; let B3 = new Body3D($('gl')), shape = true, W = 1, H = 1, dirty = true, t0 = performance.now();
 function fit(box) { const [x, y, w, h] = box, d = Math.min(3, devicePixelRatio || 1), k = Math.min(W / w, H / h) * .97; cv.k = k; cv.g.setTransform(d * k, 0, 0, d * k, d * (W / 2 - k * (x + w / 2)), d * (H / 2 - k * (y + h / 2))) }
 function size() { const r = $('stage').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height; $('cv').width = Math.round(W * d); $('cv').height = Math.round(H * d); for (const n of ['gl', 'cut']) { const b = $(n).getBoundingClientRect(); $(n).width = Math.round(b.width * d); $(n).height = Math.round(b.height * d) } dirty = true; draw(performance.now()) }
 new ResizeObserver(size).observe($('stage'));
@@ -82,7 +82,7 @@ for (const [i, k] of [['cc', 'cc'], ['cw', 'cw'], ['cb', 'cb']]) $(i).oninput = 
 $('reset').onclick = () => { S.cc = 90; S.cw = 80; S.cb = CB0; $('cc').value = 90; $('cw').value = 80; $('cb').value = CB0; changed() };
 function look(k) { const [y, p] = VIEW[k]; let y0 = B3.yaw % TAU; while (y0 - y > Math.PI) y0 -= TAU; while (y - y0 > Math.PI) y0 += TAU; S.spin = { t: performance.now(), y: y0, p: B3.pitch, y1: y, p1: p }; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === k) }
 $('views').onclick = e => { const b = e.target.closest('button'); if (b) look(b.dataset.v) };
-$('inside').onclick = () => { S.inside = !S.inside; $('inside').setAttribute('aria-pressed', S.inside); dirty = true };
+$('inside').onclick = () => { S.inside = !S.inside; $('inside').textContent = S.inside ? '表面を見る' : '中身を見る'; dirty = true };
 { // 指やマウスで回す
   const c = $('gl'); let g = null; c.onpointerdown = e => { g = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); S.spin = null };
   c.onpointermove = e => { if (!g) return; B3.yaw += (e.clientX - g[0]) * .01; B3.pitch = Math.min(1.4, Math.max(-.15, B3.pitch + (e.clientY - g[1]) * .008)); g = [e.clientX, e.clientY]; dirty = true; for (const b of $('views').children) b.setAttribute('aria-pressed', false) };
@@ -107,6 +107,6 @@ $('qs').innerHTML = QA.map(q => `<button>${q[0]}</button>`).join(''); $('qs').on
 // ---- 画面の切り替え
 function tab(k) { S.tab = k; document.body.dataset.tab = k; if (k !== 'movie') V.pause(); for (const n of ['how', 'movie', 'move', 'ask']) { $('t_' + n).hidden = n !== k; $('n_' + n).setAttribute('aria-selected', n === k); $('n_' + n).tabIndex = n === k ? 0 : -1 } $('panel').scrollTop = 0; t0 = performance.now(); size() }
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.id.slice(2)) };
-document.querySelector('nav').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const n = ['how', 'movie', 'move', 'ask'], k = n[(n.indexOf(S.tab) + d + 4) % 4]; tab(k); $('n_' + k).focus() };
+document.querySelector('nav').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const n = ['move', 'how', 'movie', 'ask'], k = n[(n.indexOf(S.tab) + d + 4) % 4]; tab(k); $('n_' + k).focus() };
 $('panel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.at) seek(+b.dataset.at); else if (b.dataset.mv) { look({ tube: 'half', belly: 'side', chest: 'top' }[b.dataset.mv]); tab('move') } else if (b.dataset.ch) chapter(+b.dataset.ch) });
-$('glerr').hidden = !!B3.g; $('cb').value = CB0; look('half'); paint(); chapter(0); tab('how'); requestAnimationFrame(loop);
+$('glerr').hidden = !!B3.g; $('cb').value = CB0; look('half'); paint(); chapter(0); tab('move'); requestAnimationFrame(loop);
