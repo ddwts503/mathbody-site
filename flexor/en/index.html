@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flexor Table</title>
+<meta name="claude:search" content="The Flexor Table app. Rotate a four-legged 3D table with your finger and move it like a dog with the Stretch, Sit, Shake, Jump and Run buttons. In the How it works view, change the contraction and the load to compare pulling only, pressure only, and contraction that raises internal pressure. Explanatory videos included.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a3539">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flexor Table"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0f4a4f;--deep:#0a3539;--key:#1b5d62;--ink:#f4faf8;--soft:#b9d6d3;--wood:#e0b277}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--deep);color:var(--ink);font:500 16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#stage{position:relative;flex:1 1 0;min-height:180px;overflow:hidden;background:var(--bg)}
+#stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+header{position:absolute;left:18px;right:18px;top:14px;pointer-events:none;z-index:2}
+h1{margin:0;font-weight:900;font-size:32px;line-height:1.1}#state{margin:4px 0 0;color:var(--soft)}
+.tag{position:absolute;left:0;top:0;font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;background:var(--deep);white-space:nowrap;pointer-events:none}.tag.m{background:#b81c12}
+body:not([data-tab=how]) .tag{visibility:hidden}
+#model{position:absolute;right:12px;top:10px;z-index:3;display:flex;gap:4px}#model button{min-height:44px;font-size:15px;padding:0 12px}body[data-tab=movie] #model{display:none}
+#stage #animal{position:absolute;right:12px;bottom:12px;z-index:3;min-height:44px;font-size:15px;padding:0 14px}body[data-tab=movie] #stage #animal,body[data-tab=ask] #stage #animal{display:none}
+#panel{flex:0 0 auto;height:min(318px,47%);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 16px}
+nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #1b5d62;padding:0 8px env(safe-area-inset-bottom,0px)}
+nav button{background:none;border-radius:0;color:var(--soft);min-height:52px}nav button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 4px var(--wood)}
+button{font:inherit;font-weight:700;min-height:46px;padding:0 10px;border:0;border-radius:8px;background:var(--key);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.25)}button[aria-pressed=true]{background:var(--wood);color:#2b1a08}button.go{background:var(--ink);color:var(--deep)}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.g{display:grid;gap:8px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g6 button{padding:0}
+#acts{grid-template-columns:repeat(6,minmax(0,1fr))}#acts button{grid-column:span 2;min-height:54px;font-size:17px}#acts button:nth-child(n+4){grid-column:span 3}
+h2{font-size:15px;margin:16px 0 6px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}h2:first-child{margin-top:0}h2 output{font-size:24px;font-weight:900;line-height:1}
+#mets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;font-size:14px}#mets i{display:block;height:12px;border-radius:6px;background:var(--key);overflow:hidden}#mets b{display:block;height:100%}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--wood);touch-action:pan-y}
+figure{margin:16px 0 0;background:#8cc4c3;border-radius:10px;padding:10px}svg{display:block;width:100%;max-width:400px;margin:auto}svg text{fill:#0a2b2e;font-size:14px;font-weight:700}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 4px;color:#0a2b2e;text-align:center}dt{font-size:13px;font-weight:700}dd{margin:0;font-size:20px;font-weight:900;line-height:1.2}
+small{display:block;font-size:13px;color:var(--soft);margin-top:10px}figure small{color:#0a2b2e;text-align:center;margin:0}
+#askf{display:flex;gap:8px}#askf input{flex:1;font:inherit;min-height:46px;padding:0 12px;border:0;border-radius:8px;background:var(--ink);color:#0a2b2e;user-select:text;-webkit-user-select:text}#askf button{min-width:64px}
+#log article{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg);user-select:text;-webkit-user-select:text}#log h3{margin:0 0 4px;font-size:15px;color:var(--wood)}#log p{margin:0 0 6px}#log ul{margin:0 0 8px;padding-left:1.2em}#log button{width:100%;margin-top:4px}#chips button{font-size:14px;line-height:1.3;padding:6px 8px}
+.lead{margin:0 0 10px;font-size:15px}#ten text{fill:var(--ink);font-size:14px;font-weight:700}#ten{display:block;width:100%;max-width:380px;margin:0 auto 8px}nav button{font-size:14px;padding:4px 2px;white-space:nowrap}#img{position:absolute;left:18px;bottom:10px;margin:0;font-size:14px;z-index:2;pointer-events:none;text-shadow:0 0 4px #0a3539}@media(max-width:480px){#ttl{font-size:26px}}#gflex button{font-size:14px;font-weight:500}#gflex b{display:block;font-size:17px;font-weight:900}
+#spec{width:100%;border-collapse:collapse;font-size:15px}#spec th{text-align:left;font-weight:500;color:var(--soft)}#spec td{text-align:right;font-weight:900;font-size:17px}#spec th,#spec td{padding:7px 0;border-bottom:1px solid var(--deep);vertical-align:top}#spec i{display:block;font-style:normal;font-weight:500;font-size:13px;color:var(--soft)}.jr{padding:8px 10px;border-radius:8px;background:var(--bg);margin-bottom:6px;font-size:14px}.jr.on{outline:2px solid var(--wood);outline-offset:-2px}.jr b{display:flex;justify-content:space-between;gap:8px}.jr em{display:block;font-style:normal}.jr div{display:grid;grid-template-columns:3.2em 1fr 4em;gap:8px;align-items:center}.jr i{height:10px;border-radius:5px;background:var(--deep);overflow:hidden}.jr u{display:block;height:100%;background:#e2493a}.jr strong{text-align:right}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#000}
+body[data-tab=movie] #panel,body[data-tab=ask] #panel{height:62%}
+@media(min-width:760px),(orientation:landscape) and (max-height:520px){body{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) min(380px,46%)}#stage{grid-row:1/3}#panel,body[data-tab=movie] #panel,body[data-tab=ask] #panel{height:auto}}
+@media(max-width:350px){button{font-size:15px;padding:0 6px}#acts button{font-size:16px}}
+</style><style>#bDl{flex:none;font-size:15px;font-weight:700;min-height:44px;padding:6px 18px;border:0;border-radius:10px}#bDl{position:absolute;left:18px;bottom:44px;z-index:3;background:#f4faf8;color:#0a3539}
+@media(max-width:760px),(max-height:480px){#bDl{display:none}}
+#dl{border:0;border-radius:16px;padding:24px;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#1d2433;text-align:left}#dl::backdrop{background:rgba(10,20,30,.55)}
+#dl h2{display:block;font-size:22px;margin:0 0 4px;color:#1d2433}#dl h3{font-size:18px;margin:0 0 8px;color:#1d2433}#dl p{margin:0}
+#dl .dl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin:20px 0 12px}#dl .dl2 button{width:100%;min-height:50px;background:#0a3539;color:#fff}#dl ol{margin:12px 0 0;padding-left:1.4em;font-size:14px;line-height:1.6}
+#dl #dlNote{min-height:1.6em;font-weight:700}#dl #dlX{display:block;margin-left:auto;background:#e9edf2;color:#1d2433;padding:6px 18px}
+</style></head><body data-tab="how">
+<div id="stage"><div id="model" role="group" aria-label="Model"><button id="k_flex">Flexors</button><button id="k_ext">Extensors</button></div><button id="animal">Add head and tail</button><header><h1 id="ttl">Flexor Table</h1><p id="state" aria-live="polite">Loading 3D</p></header><a id="lang" lang="ja" hreflang="ja" href="../" style="color:#f4faf8;font-size:15px;font-weight:700;display:inline-block;padding:10px 12px;position:absolute;left:146px;bottom:0;z-index:3">日本語</a><script>if(location.protocol==="file:")document.getElementById("lang").remove()</script><button id="bDl">Download the app</button><p id="img">Motion is illustrative</p></div>
+<main id="panel">
+<section id="t_move"><div class="g" id="acts"></div><h2 id="mhead">Flexor contraction</h2><div id="mets"></div></section>
+<section id="t_how" hidden>
+<div class="g" id="gflex"><button id="mpull"><b>Conventional idea</b>Pulling only</button><button id="monly"><b>Hypothesis 1</b>Internal pressure of the flexors rises</button><button id="mpress"><b>Hypothesis 2: the Sato Method</b>Flexors contract and raise internal pressure</button></div>
+<div class="g" id="gext" hidden><button id="mext">Extensors only</button><button id="mco">Extensors and flexors contract together (no pressure)</button></div>
+<h2><label for="pres" id="plab">Inner muscle contraction</label><output id="pv" for="pres"></output></h2><input id="pres" type="range" min="0" max="100" value="100">
+<div class="g g2"><button class="go" id="up">Contract</button><button id="down">Relax</button></div>
+<h2>Weights on top (6 kg each)</h2><div class="g g6" id="loads"></div>
+<h2>The Sato Method idea</h2><p class="lead">It is generally said that muscles produce force by contracting. The Sato Method goes further and adopts a mechanical model that also uses internal pressure.</p><a href="compare.html" style="display:flex;align-items:center;justify-content:center;min-height:54px;padding:6px 12px;border-radius:8px;background:var(--ink);color:var(--deep);font-weight:700;text-align:center;text-decoration:none">Compare the contraction-optimized and pressure models</a><a href="models/index.html" style="margin-top:8px;display:flex;align-items:center;justify-content:center;min-height:54px;padding:6px 12px;border-radius:8px;background:var(--ink);color:var(--deep);font-weight:700;text-align:center;text-decoration:none">Compare three models: contraction, pressure, combined</a>
+<h2>Where does the tendon attach?</h2><svg id="ten" viewBox="0 0 320 200" role="img" aria-label="How the tendon attaches. Model: sleeve only. Real muscle: both inner muscle and sleeve"><g font-size="14" font-weight="700" fill="#fff" text-anchor="middle"><text x="80" y="14">This model</text><text x="240" y="14">Real muscle</text></g><rect x="28" y="22" width="104" height="13" rx="3" fill="#e0b277"/><rect x="73" y="146" width="14" height="50" rx="3" fill="#fff6e0"/><path d="M67.9 34.0L64.2 39.8L61.0 45.6L58.1 51.4L55.6 57.2L53.5 63.0L51.8 68.8L50.5 74.6L49.6 80.4L49.1 86.2L49.0 92.0L49.4 97.8L50.2 103.6L51.4 109.4L53.0 115.2L55.0 121.0L57.4 126.8L60.1 132.6L63.3 138.4L66.8 144.2L70.8 150.0L89.2 150.0L93.2 144.2L96.7 138.4L99.9 132.6L102.6 126.8L105.0 121.0L107.0 115.2L108.6 109.4L109.8 103.6L110.6 97.8L111.0 92.0L110.9 86.2L110.4 80.4L109.5 74.6L108.2 68.8L106.5 63.0L104.4 57.2L101.9 51.4L99.0 45.6L95.8 39.8L92.1 34.0Z" fill="#cde2f0" stroke="#5fb0c8" stroke-width="4"/><ellipse cx="80" cy="89" rx="20" ry="42" fill="#cd6e64"/><rect x="188" y="22" width="104" height="13" rx="3" fill="#e0b277"/><rect x="233" y="146" width="14" height="50" rx="3" fill="#fff6e0"/><path d="M227.9 34.0L224.2 39.8L221.0 45.6L218.1 51.4L215.6 57.2L213.5 63.0L211.8 68.8L210.5 74.6L209.6 80.4L209.1 86.2L209.0 92.0L209.4 97.8L210.2 103.6L211.4 109.4L213.0 115.2L215.0 121.0L217.4 126.8L220.1 132.6L223.3 138.4L226.8 144.2L230.8 150.0L249.2 150.0L253.2 144.2L256.7 138.4L259.9 132.6L262.6 126.8L265.0 121.0L267.0 115.2L268.6 109.4L269.8 103.6L270.6 97.8L271.0 92.0L270.9 86.2L270.4 80.4L269.5 74.6L268.2 68.8L266.5 63.0L264.4 57.2L261.9 51.4L259.0 45.6L255.8 39.8L252.1 34.0Z" fill="#cde2f0" stroke="#5fb0c8" stroke-width="4"/><path d="M230.2 37.0L228.1 43.4L226.2 49.7L224.5 56.0L222.9 62.4L221.6 68.8L220.5 75.1L219.6 81.5L218.9 87.8L218.5 94.2L218.4 100.5L218.8 106.8L219.7 113.2L220.8 119.5L222.3 125.9L223.9 132.2L225.8 138.6L227.9 144.9L230.2 151.3L232.6 157.7L235.2 164.0" fill="none" stroke="#cd160e" stroke-width="4.4"/><path d="M233.5 37.0L232.1 43.4L230.8 49.7L229.7 56.0L228.6 62.4L227.7 68.8L227.0 75.1L226.4 81.5L225.9 87.8L225.7 94.2L225.6 100.5L225.9 106.8L226.5 113.2L227.2 119.5L228.2 125.9L229.3 132.2L230.5 138.6L231.9 144.9L233.4 151.3L235.1 157.7L236.8 164.0" fill="none" stroke="#cd160e" stroke-width="4.4"/><path d="M236.7 37.0L236.0 43.4L235.4 49.7L234.8 56.0L234.3 62.4L233.9 68.8L233.5 75.1L233.2 81.5L233.0 87.8L232.8 94.2L232.8 100.5L232.9 106.8L233.2 113.2L233.6 119.5L234.1 125.9L234.6 132.2L235.3 138.6L236.0 144.9L236.7 151.3L237.5 157.7L238.4 164.0" fill="none" stroke="#cd160e" stroke-width="4.4"/><path d="M240.0 37.0L240.0 43.4L240.0 49.7L240.0 56.0L240.0 62.4L240.0 68.8L240.0 75.1L240.0 81.5L240.0 87.8L240.0 94.2L240.0 100.5L240.0 106.8L240.0 113.2L240.0 119.5L240.0 125.9L240.0 132.2L240.0 138.6L240.0 144.9L240.0 151.3L240.0 157.7L240.0 164.0" fill="none" stroke="#cd160e" stroke-width="4.4"/><path d="M243.3 37.0L244.0 43.4L244.6 49.7L245.2 56.0L245.7 62.4L246.1 68.8L246.5 75.1L246.8 81.5L247.0 87.8L247.2 94.2L247.2 100.5L247.1 106.8L246.8 113.2L246.4 119.5L245.9 125.9L245.4 132.2L244.7 138.6L244.0 144.9L243.3 151.3L242.5 157.7L241.6 164.0" fill="none" stroke="#cd160e" stroke-width="4.4"/><path d="M246.5 37.0L247.9 43.4L249.2 49.7L250.3 56.0L251.4 62.4L252.3 68.8L253.0 75.1L253.6 81.5L254.1 87.8L254.3 94.2L254.4 100.5L254.1 106.8L253.5 113.2L252.8 119.5L251.8 125.9L250.7 132.2L249.5 138.6L248.1 144.9L246.6 151.3L244.9 157.7L243.2 164.0" fill="none" stroke="#cd160e" stroke-width="4.4"/><path d="M249.8 37.0L251.9 43.4L253.8 49.7L255.5 56.0L257.1 62.4L258.4 68.8L259.5 75.1L260.4 81.5L261.1 87.8L261.5 94.2L261.6 100.5L261.2 106.8L260.3 113.2L259.2 119.5L257.7 125.9L256.1 132.2L254.2 138.6L252.1 144.9L249.8 151.3L247.4 157.7L244.8 164.0" fill="none" stroke="#cd160e" stroke-width="4.4"/><path d="M230 142L233 156V182" fill="none" stroke="#5fb0c8" stroke-width="4"/><path d="M250 142L247 156V182" fill="none" stroke="#5fb0c8" stroke-width="4"/></svg><p class="lead"><b>This model:</b> the tendon attaches only to the sleeve, not to the inner muscle.</p><p class="lead"><b>Real muscle:</b> both the ends of the inner muscle (muscle fibers) and the sleeve (fascia) connect to the tendon. Attaching it only to the sleeve is a simplification for the model.</p><h2>Flexor Table: the numbers</h2><table id="spec"><tr><th>Table weight<td>20kg<tr><th>Maximum height<td>91cm<tr><th>Contraction force (per muscle)<td>about 700 N<i>enough to hold about 70 kg</i><tr><th>Maximum muscle pressure<td>about 34 kPa<i>about 250 mmHg</i></table><small>The contraction force is a value chosen for explanation. The maximum pressure is calculated by assuming that the widest part of the sleeve takes up that force. These are not measured values</small>
+<h2 id="glab">Relax one leg</h2><div class="g g2" id="legs"></div>
+<div class="g g2" style="margin-top:8px"><button id="xray" aria-pressed="false">See through the wood</button></div>
+<figure><svg id="cut" viewBox="0 0 360 292" role="img" aria-label="Close-up of a front leg: muscles and tendons around the joints"></svg>
+<dl><div><dt id="d1"></dt><dd id="r1"></dd></div><div><dt id="d2"></dt><dd id="r2"></dd></div><div><dt id="d3"></dt><dd id="r3"></dd></div><div><dt id="d4"></dt><dd id="r4"></dd></div></dl><small id="hyp"></small></figure>
+<h2>Force pressing on the joints (per leg)</h2><p class="lead">Standing by internal pressure greatly reduces the force pressing on the joints. It does not reach zero: body weight and tendon force remain.</p><div id="jt"></div><small>Values where the table stops after contracting 100% from a crouch with the current load. Calculated on the assumption that the sleeve takes up the muscle force. The force with which internal pressure pushes the joint apart is not included</small></section>
+<section id="t_ask" hidden><form id="askf"><input id="askq" type="text" maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="Question" placeholder="e.g. Can the extensors stand with 2 weights?"><button class="go">Ask</button></form>
+<div id="log" aria-live="polite"></div><h2>Example questions</h2><div class="g g2" id="chips"></div><small>Answers come from fixed explanations and live calculation (not AI). The numbers are provisional values for explanation</small></section>
+<section id="t_movie" hidden><h2>How it works (3:43)</h2><video id="v1" src="mechanism.mp4" poster="mechanism.jpg" controls playsinline preload="none"></video><h2>Load on the joints (2:02)</h2><video id="v3" src="joint.mp4" poster="joint.jpg" controls playsinline preload="none"></video><h2>Moving like a dog (0:51)</h2><video id="v2" src="dog.mp4" poster="dog.jpg" controls playsinline preload="none"></video></section>
+</main>
+<nav role="tablist"><button role="tab" id="n_how" aria-controls="t_how">How it works</button><button role="tab" id="n_movie" aria-controls="t_movie">Videos</button><button role="tab" id="n_move" aria-controls="t_move">Moves</button><button role="tab" id="n_ask" aria-controls="t_ask">Questions</button></nav>
+<script src="three.js"></script>
+<script>{
+
+const $=i=>document.getElementById(i), L=1.4, X=1.5, Z=.8, rad=Math.PI/180;
+const PMIN=15*rad, PMAX=90*rad, H=f=>L*Math.sin(f), HMIN=H(PMIN), HMAX=H(PMAX), STR=5.2;
+const KGT=20,KGW=6,FN=700,UM=.5,NU=49; 
+const PULL=FN/NU, TEN=1.5, SHORT=.25, STRETCH=.04;
+const  S={mode:'press',p:80,load:0,off:[0,0,0,0],animal:false,xray:false};
+const names=['Front left leg','Front right leg','Back left leg','Back right leg'];
+const legs=[[1,-1],[1,1],[-1,-1],[-1,1]].map(([a,b])=>({x:a*X,z:b*Z,dir:-a,p:0,phi:PMIN}));
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phiOf=h=>Math.asin(Math.min(1,Math.max(HMIN*.9,h)/L));
+const q={y:HMIN,a:0,b:0,vy:0,va:0,vb:0};
+function step(dt){
+  const W=(KGT+KGW*S.load)*9.8/NU, m=W/(9.8/UM), Ia=m*X*X*.6, Ib=m*Z*Z*.8;
+  let F=-W,Ta=0,Tb=0;
+  legs.forEach((l,i)=>{
+    const t=S.off[i]?0:S.p/100; l.p+=(t-l.p)*Math.min(1,dt*2.2);
+    const h=q.y+l.x*q.a+l.z*q.b, v=q.vy+l.x*q.va+l.z*q.vb; let f=0;
+    if(h<HMAX+.003){const g=phiOf(h);
+      const e=g/PMAX,o=e>.999?2/Math.PI:(1-e)/Math.cos(g);
+      f=(isE()?Math.max(-1.5,PULL*l.p*(eslope(g)*fv(eslope(g),g,v)-(S.mode==='co'?slope(g)*fv(-slope(g),g,v):0))/(L*Math.max(.08,Math.cos(g)))):S.mode==='pull'?Math.max(-1.5,-PULL*l.p*slope(g)*fv(-slope(g),g,v)/(L*Math.max(.08,Math.cos(g)))):KS*(STR*l.p*o*(1-.5*e)+TEN*con(l)*PUL/(L*Math.max(.35,Math.cos(g))))*(S.mode==='press'?fv(KS*ptq(g)/PULL,g,v,VF):1))*Math.min(1,(HMAX+.003-h)/.003)-1.3*v;
+      if(h<HMIN)f+=90*(HMIN-h);
+      f=Math.max(0,f)}
+    F+=f;Ta+=f*l.x;Tb+=f*l.z});
+  q.vy+=F/m*dt;q.va+=Ta/Ia*dt;q.vb+=Tb/Ib*dt;
+  q.y+=q.vy*dt;q.a+=q.va*dt;q.b+=q.vb*dt}
+const con=l=>S.mode==='only'?0:l.p; 
+const nrm=(x,y)=>{const d=Math.hypot(x,y)||1;return[x/d,y/d]}, dot=(a,b)=>a[0]*b[0]+a[1]*b[1], add2=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+const GT=.1, GL=.07, AT=.25, PUL=.15, SOLE=.2, TOE=-.5;
+const prof=t=>t<.5?.8+.2*Math.sin(Math.PI*Math.max(0,t)):.2+.8*(1-Math.pow((t-.5)*2,2.4));
+const core=(k,p,R)=>{const c=.47,w=.45*(1-SHORT*p),t=c-w+2*w*k;return[t,Math.min(.112/Math.sqrt(1-SHORT*p)*Math.pow(Math.max(0,Math.sin(Math.PI*k)),.4),.9*R*prof(t))]};
+function flexor(u1,u2,p,c0=p,r=0){const cr=Math.cos(r),sr=Math.sin(r);
+  const co=dot(u1,u2),si=Math.max(.1,Math.sqrt(1-co*co)),n1=nrm(u2[0]-co*u1[0],u2[1]-co*u1[1]),n2=nrm(u1[0]-co*u2[0],u1[1]-co*u2[1]);
+  const V=add2([0,0],u1,(GL-GT*co)/si).map((v,k)=>v-n1[k]*GT),A=add2(V,u1,AT),K=[u2[0]*L,u2[1]*L],C=add2(add2([0,0],u2,.98-STRETCH*1.25*c0),n2,GL+.09);
+  const T=nrm(C[0]-A[0],C[1]-A[1]),len=Math.hypot(C[0]-A[0],C[1]-A[1]),N=dot([T[1],-T[0]],n2)<0?[T[1],-T[0]]:[-T[1],T[0]],R=.12+.035*p;
+  const at=(t,h)=>{let q=add2(add2(A,T,len*t),N,h);
+    for(const n of[n2,n1]){const d=dot([q[0]-V[0],q[1]-V[1]],n);if(d<0)q=add2(q,n,-d)}return q};
+  const c=[C[0]-K[0],C[1]-K[1]],a0=Math.atan2(c[1],c[0])-Math.acos(Math.min(1,PUL/Math.hypot(...c))),a1=-Math.PI/2+r,te=[at(.9,0)];
+  for(let i=0;i<=20;i++){const a=a0+(a1-a0)*i/20;te.push([K[0]+PUL*Math.cos(a),K[1]+PUL*Math.sin(a)])}
+  for(let i=1;i<=4;i++)te.push([K[0]+TOE*i/4*cr+PUL*sr,K[1]+TOE*i/4*sr-PUL*cr]);
+  return{R,at,te,K,wide:1+.5*Math.max(0,co)}}
+const plen=f=>{const b=flexor([1,0],[Math.cos(f),-Math.sin(f)],0),q=[b.at(0,0),...b.te];let t=0;for(let i=1;i<q.length;i++)t+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);return t};
+const SL=Array.from({length:92},(_,d)=>{const f=Math.max(8,d)*rad;return(plen(f+.02)-plen(f-.02))/.04});
+const B15=flexor([1,0],[Math.cos(PMIN),-Math.sin(PMIN)],0),P15=plen(PMIN),CORE=.9*Math.hypot(B15.at(1,0)[0]-B15.at(0,0)[0],B15.at(1,0)[1]-B15.at(0,0)[1]);
+const sh=l=>S.mode==='only'?(P15-plen(Math.max(PMIN,l.phi)))/CORE/SHORT:l.p; 
+const slope=g=>{const d=Math.min(90.99,Math.max(0,g/rad)),i=Math.floor(d);return SL[i]+(SL[i+1]-SL[i])*(d-i)};
+const isE=()=>S.mode==='ext'||S.mode==='co';
+const ER=.15,EO=-.21,EA=1,EC=.17,ES=.25; 
+function epath(u1,u2,s){const no=[u2[1],-u2[0]],O=[u1[0]*EO-u1[1]*GT,u1[1]*EO+u1[0]*GT],C=[u2[0]*s+no[0]*EC,u2[1]*s+no[1]*EC],o=Math.hypot(...O),c=Math.hypot(...C),a=Math.atan2(O[1],O[0]);
+  let b=Math.atan2(C[1],C[0]);while(b<a)b+=2*Math.PI;const tO=a+Math.acos(Math.min(1,ER/o)),tC=b-Math.acos(Math.min(1,ER/c)),wrap=tC>tO;
+  return{O,C,no,tO,tC,wrap,len:wrap?Math.sqrt(o*o-ER*ER)+ER*(tC-tO)+Math.sqrt(Math.max(0,c*c-ER*ER)):Math.hypot(O[0]-C[0],O[1]-C[1])}}
+const ud=f=>[Math.cos(f),-Math.sin(f)],ET=epath([1,0],ud(PMIN),ES).len;
+function epos(u1,u2){let a=.02,b=.95;for(let i=0;i<26;i++){const m=(a+b)/2;epath(u1,u2,m).len<ET?a=m:b=m}return(a+b)/2}
+const ESL=Array.from({length:92},(_,d)=>{const f=Math.max(8,d)*rad;return(epos([1,0],ud(f+.02))-epos([1,0],ud(f-.02)))/.04});
+const eslope=g=>{const d=Math.min(90.99,Math.max(0,g/rad)),i=Math.floor(d);return ESL[i]+(ESL[i+1]-ESL[i])*(d-i)};
+function extensor(u1,u2){const s=epos(u1,u2),P=epath(u1,u2,s),{C,no,O}=P,A=[u2[0]*EA+no[0]*GL,u2[1]*EA+no[1]*GL],T=nrm(C[0]-A[0],C[1]-A[1]),len=Math.hypot(C[0]-A[0],C[1]-A[1]),N=dot([T[1],-T[0]],no)<0?[-T[1],T[0]]:[T[1],-T[0]];
+  const at=(t,h)=>{const q=add2(add2(A,T,len*t),N,h),d=dot(q,no)-GL;return d<0?add2(q,no,-d):q},te=[at(.9,0)];
+  for(let i=0;i<24;i++){const k=i/23,a=P.tC+(P.tO-P.tC)*k;te.push(P.wrap?[ER*Math.cos(a),ER*Math.sin(a)]:[C[0]+(O[0]-C[0])*k*.96,C[1]+(O[1]-C[1])*k*.96])}
+  te.push(O);return{R:.115*Math.sqrt((EA-ES)/(EA-s)),at,te,wide:1,dir:nrm(te[P.wrap?24:20][0]-O[0],te[P.wrap?24:20][1]-O[1]),short:(s-ES)/(EA-ES)}}
+let VM=6*(EA-ES);const HA=.25;
+function fv(k,g,v,vm=VM){const u=k*v/(L*Math.max(.08,Math.cos(g)))/vm;return u>=1?0:u>=0?(1-u)/(1+u/HA):1+.3*-u/(-u+.06)}
+const ptq=g=>{const e=g/PMAX,c=Math.cos(g);return STR*L*(1-e)*(1-.5*e)+TEN*PUL*c/Math.max(.35,c)};
+let PW=0;for(let i=0;i<750;i++)PW+=ptq((15.05+i*.1)*rad)*.1*rad;
+const KS=PULL*SHORT*CORE/PW,VF=6*CORE;
+const flen=f=>1-(P15-plen(Math.max(PMIN,f)))/CORE; 
+function jointF(mode,g,p,load){const P=(KGT+load*KGW)*9.8/4,u=ud(g),e=mode==='ext'||mode==='co'?FN*p:0,t=mode==='pull'||mode==='co'?FN*p:mode==='press'?KS*TEN*NU*p:0,B=flexor([1,0],u,p,mode==='only'?0:p),a=B.at(0,0),b=B.at(1,0),T=nrm(b[0]-a[0],b[1]-a[1]),E=extensor([1,0],u).dir;
+  return[Math.hypot(e*E[0]+t*T[0],e*E[1]+t*T[1]-P),Math.hypot(t,P)].map(v=>Math.round(v/10)*10)}
+const svg=$('cut');
+function cut(){
+  const l=legs[1],f=l.phi,Q=130,E=isE(),co=S.mode==='co',J=[E?1.13:.86,.42],u2=[Math.cos(f),-Math.sin(f)],B=flexor([1,0],u2,l.p,con(l)),K=B.K;
+  const px=(x,y)=>((J[0]+x)*Q).toFixed(1)+' '+((J[1]-y)*Q).toFixed(1);
+  const ts=Array.from({length:31},(_,i)=>i/30*1.05-.05),out=ts.map(t=>px(...B.at(t,B.R*prof(t)))).concat(ts.slice().reverse().map(t=>px(...B.at(t,-B.R*prof(t))))).join('L');
+  const e=.3+.5*l.p,ln=(a,b)=>`<path d="M${px(...a)}L${px(...b)}" stroke="#fff" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  const ks=Array.from({length:31},(_,i)=>core(i/30,sh(l),B.R)),inn=ks.map(([t,w])=>px(...B.at(t,w))).concat(ks.slice().reverse().map(([t,w])=>px(...B.at(t,-w)))).join('L');
+  const pull=S.mode==='pull'||E,X2=E?extensor([1,0],u2):null,eo=E?ts.map(t=>px(...X2.at(t,X2.R*prof(t)))).concat(ts.slice().reverse().map(t=>px(...X2.at(t,-X2.R*prof(t))))).join('L'):'',ea=E&&l.p>=.04?ln(X2.at(.08,0),X2.at(.08+.3*e,0))+ln(X2.at(.86,0),X2.at(.86-.3*e,0)):'',exs=E?`<path d="M${X2.te.map(q=>px(...q)).join('L')}" stroke="#0a2b2e" stroke-width="9" stroke-linejoin="round"/><path d="M${X2.te.map(q=>px(...q)).join('L')}" stroke="#fff6e0" stroke-width="6.5" stroke-linejoin="round"/><path d="M${eo}Z" fill="${mix(l.p)}" stroke="#000"/>${ea}`:'',hf=E&&!co,dk=(a,b)=>`<path d="M${px(...a)}L${px(...b)}" stroke="#0a2b2e" stroke-width="3" marker-end="url(#ad)"/>`;
+  const arr=con(l)<.04?'':ln(B.at(.12,0),B.at(.12+.3*e,0))+ln(B.at(.82,0),B.at(.82-.3*e,0));
+  const out2=l.p<.04||pull?'':[.12,.36,.6].flatMap(t=>[1,-1].map(g=>{const a=B.at(t,g*B.R*prof(t)),c=B.at(t,0),d=nrm(a[0]-c[0],a[1]-c[1]);return dk(add2(a,d,.02),add2(a,d,.05+.13*l.p))})).join('');
+  const bag=pull?`<path d="M${out}Z" fill="${mix(l.p)}" stroke="#000"/>`:`<path d="M${out}Z" fill="#cfe3df" stroke="#0a2b2e" stroke-width="7" stroke-linejoin="round"/><path d="M${out}Z" fill="#cfe3df" stroke="#fff6e0" stroke-width="4.5" stroke-linejoin="round"/><path d="M${inn}Z" fill="${mix(con(l))}"/>`;
+  const box=(x,y,w,h,c)=>`<path d="M${px(K[0]+x,K[1]+y)}h${w*Q}v${h*Q}h${-w*Q}Z" fill="${c}"/>`;
+  const jt=(x,y,n)=>`<circle cx="${(J[0]+x)*Q}" cy="${(J[1]-y)*Q}" r="${n}" fill="#f4faf8"/><circle cx="${(J[0]+x)*Q}" cy="${(J[1]-y)*Q}" r="5" fill="#0a3539"/>`;
+  const tx=(x,y,t,a='start',st='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="${st}">${t}</text>`,jx=J[0]*Q,jy=J[1]*Q,kx=(J[0]+K[0])*Q,ky=(J[1]-K[1])*Q;
+  svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#fff"/></marker><marker id="ad" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0a2b2e"/></marker></defs>
+  <path d="M${px(E?-.27:-.12,GT+.13)}H352v${.13*Q}H${(J[0]-(E?.27:.12))*Q}Z" fill="#e0b277"/>
+  ${hf?"":`<path d="M318 252L${px(...B.at(.45,-B.R))}" stroke="#0a2b2e" stroke-width="1.5"/>`}${E?`<path d="M62 150L${px(...X2.at(.5,0))}" stroke="#0a2b2e" stroke-width="1.5"/>`:""}
+  ${box(-.02,-.12,.1,.08,'#b98a50')}${box(-.55,-.06,.62,.06,'#d29f60')}${box(-.63,-.07,.14,.13,'#b98a50')}
+  <g fill="none"><path d="M${px(0,0)}L${px(...K)}" stroke="#e0b277" stroke-width="${.14*Q}"/>
+  ${exs}${hf?'':`<path d="M${B.te.map(q=>px(...q)).join('L')}" stroke="#0a2b2e" stroke-width="9" stroke-linejoin="round"/><path d="M${B.te.map(q=>px(...q)).join('L')}" stroke="#fff6e0" stroke-width="6.5" stroke-linejoin="round"/>
+  ${bag}${arr}${out2}`}</g>
+  ${jt(0,0,13)}${jt(...K,14)}
+  ${tx(jx-(E?48:20),jy+(E?-12:2),'Joint','end')}${tx(jx-(E?48:20),jy+(E?12:24),Math.round(f/rad)+'°','end','font-size:22px;font-weight:900')}
+  ${tx(352,20,'Table','end')}${hf?'':tx(352,268,pull?'Inner flexor':'Inner flexor sleeve','end')}${E?tx(4,146,'Outer')+tx(4,163,'extensor'):tx(kx+26,ky+8,'Tendon')}${tx(kx+8,ky+44,'Ankle','middle')}${tx(kx-.56*Q,ky+44,'Toe','middle')}`;
+  $('r1').textContent=Math.round(100-SHORT*100*sh(l))+'%';$('r2').textContent=pull?'None':Math.round(l.p*100)+'%';$('r3').textContent='+'+(STRETCH*100*con(l)).toFixed(1)+'%';$('r4').textContent=con(l)<.005?'None':Math.round(con(l)*100)+'%';
+  ['Inner muscle length','Sleeve pressure','Tendon stretch','Tendon force'].forEach((t,i)=>$('d'+(i+1)).textContent=E?['Extensor length','Flexor length','Sleeve pressure','Top joint force'][i]:t);
+  if(E){const a=B.at(0,0),b=B.at(1,0),t=co?nrm(b[0]-a[0],b[1]-a[1]):[0,0];$('r1').textContent=Math.round(100*(1-X2.short))+'%';$('r2').textContent=co?Math.round(100*flen(f))+'%':'None';$('r3').textContent='None';$('r4').textContent=jointF(S.mode,Math.min(f,PMAX),l.p,S.load)[0]+'N'}}
+function mix(p){const a=[205,110,100],b=[205,22,14];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join()})`}
+$('loads').innerHTML=['None',...[1,2,3,4,5].map(n=>n*KGW+' kg')].map((t,i)=>`<button id="w${i}" data-i="${i}">${t}</button>`).join('');
+$('legs').innerHTML=names.map((t,i)=>`<button id="g${i}" data-i="${i}">${t}</button>`).join('');
+function ui(){const only=S.mode==='only';
+  const E=isE();$('hyp').textContent=(E?(S.mode==='co'?'The flexors contract at the same time. Sleeve pressure does not rise. ':'The flexors are relaxed. ')+'Result of standing up from a crouch. The faster a muscle shortens, the less force it has. ':only?'Assumption: the muscle takes up the slack of the tendon, and no force acts on the tendon. ':'')+(E||S.mode==='pull'?'':'The strength of the internal pressure equals the work done by a 700 N muscle shortening. ')+'Numbers are provisional values for explanation';
+  for(const m of['press','pull','only','ext','co'])$('m'+m).setAttribute('aria-pressed',S.mode===m);
+  $('plab').textContent=E?'Muscle contraction':only?'Sleeve pressure':'Inner muscle contraction';$('up').textContent=only?'Raise pressure':'Contract';$('down').textContent=only?'Release pressure':'Relax';$('glab').textContent=only?'Release pressure in one leg':'Relax one leg';
+    $('pres').value=S.p;$('pv').textContent=Math.round(S.p)+'%';
+  for(const b of $('loads').children)b.setAttribute('aria-pressed',+b.dataset.i===S.load);
+  for(const b of $('legs').children)b.setAttribute('aria-pressed',!!S.off[b.dataset.i]);
+  $('xray').setAttribute('aria-pressed',S.xray);look()}
+let look=()=>{};const G={act:null,dirty:true,cam:{zoom:1,far:0,up:0,ani:0,nb:0}};
+$('pres').addEventListener('input',e=>{S.p=+e.target.value;ui()});
+for(const m of['press','pull','only','ext','co'])$('m'+m).addEventListener('click',()=>{S.mode=m;crouch();ui()});
+$('up').addEventListener('click',()=>{S.p=100;S.off=[0,0,0,0];ui()});
+$('down').addEventListener('click',()=>{S.p=0;ui()});
+$('loads').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.load=+b.dataset.i;crouch();ui()}});
+$('legs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.off[b.dataset.i]=S.off[b.dataset.i]?0:1;ui()}});
+$('xray').addEventListener('click',()=>{S.xray=!S.xray;ui()});
+let draw3=()=>{};
+function init3(){
+  const T=THREE,stage=$('stage'),R=new T.WebGLRenderer({antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;T.ColorManagement.enabled=false;R.useLegacyLights=true;
+  stage.prepend(R.domElement);
+  const lin=c=>new T.Color(c).convertSRGBToLinear(),sc=new T.Scene();sc.background=new T.Color('#0f4a4f');sc.fog=new T.Fog(0,9,20);sc.fog.color.copy(sc.background);const root=G.root=new T.Group();sc.add(root);
+  const cam=new T.PerspectiveCamera(32,1,.1,60);
+  sc.add(new T.HemisphereLight('#ffffff','#7fa3a3',.8));
+  const sun=new T.DirectionalLight('#fff3df',.95);sun.position.set(3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=5;
+  Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sc.add(sun);
+  const mat=(c,o={})=>new T.MeshStandardMaterial({color:lin(c),roughness:.65,...o});
+  const wood=mat('#d79f5e'),wood2=mat('#c0854a'),steel=mat('#eef2f0',{roughness:.35,metalness:.3}),iron=mat('#8d999b',{roughness:.45});
+  const add=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+  const fl=new T.Mesh(new T.CircleGeometry(30,48),mat('#17636a',{roughness:1}));fl.rotation.x=-Math.PI/2;fl.position.y=-SOLE;fl.receiveShadow=true;sc.add(fl);
+  const top=new T.Group();root.add(top);sc.add(sun.target);
+  const box=(x,y,z)=>new T.BoxGeometry(x,y,z);
+  for(let i=0;i<4;i++)add(top,box(2*X+.5,.13,.5),i%2?wood:wood2,0,.165,-.765+i*.51);
+  const ani=G.ani=new T.Group();top.add(ani);
+  const hd=G.hd=new T.Group();hd.position.set(X+.15,.17,0);ani.add(hd);
+  const nk=add(hd,box(.24,.9,.3),wood,.25,.375,0);nk.rotation.z=-.6;
+  add(hd,box(.62,.32,.36),wood2,.71,.775,0);for(const s of[-1,1]){add(hd,box(.1,.24,.08),wood,.47,.995,s*.13);add(hd,new T.SphereGeometry(.035,12,8),iron,.8,.845,s*.19)}
+  const tl=G.tl=new T.Group();tl.position.set(-X-.22,.17,0);ani.add(tl);add(tl,box(.75,.09,.09),wood,-.36,0,0);
+  const wt=[0,1,2,3,4].map(i=>add(top,new T.CylinderGeometry(.42,.42,.16,40),iron,0,.31+i*.172,0));
+  const N=32,M=32,TN=25,TM=12;
+  function muscle(N,M){const g=new T.BufferGeometry(),ix=[];
+    for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;ix.push(a,b,a+1,b,b+1,a+1)}
+    g.setAttribute('position',new T.BufferAttribute(new Float32Array((N+1)*(M+1)*3),3));g.setIndex(ix);
+    const o=new T.Mesh(g,mat('#fff1d2',{roughness:.36,side:T.DoubleSide}));o.castShadow=true;o.frustumCulled=false;root.add(o);return o}
+  function belly(m,b,h,dir,z,p,inner){const a=m.geometry.attributes.position;let k=0;
+    m.material.color.set(mix(p)).convertSRGBToLinear();
+    for(let i=0;i<=N;i++){const k0=Math.min(1,Math.max(0,(i-2)/(N-4))),[t,rr]=inner?core(k0,p,b.R):[-.06+1.06*k0,b.R*prof(-.06+1.06*k0)],e=Math.min(i,N-i),f=e===0?0:e===1?.9:1;
+      for(let j=0;j<=M;j++){const w=j/M*2*Math.PI,g=rr*f*(1-.09*Math.sin(Math.PI*Math.max(0,t))*(.5-.5*Math.cos(w*12))),q=b.at(t,g*Math.cos(w));
+        a.setXYZ(k++,h[0]+dir*q[0],h[1]+q[1],z+g*b.wide*Math.sin(w))}}
+    a.needsUpdate=true;m.geometry.computeVertexNormals()}
+  function tendon(m,te,h,dir,z){const a=m.geometry.attributes.position;let k=0;
+    te.forEach((q,i)=>{const c=te[Math.max(0,i-1)],d=te[Math.min(te.length-1,i+1)],t=nrm(d[0]-c[0],d[1]-c[1]);
+      for(let j=0;j<=TM;j++){const w=j/TM*2*Math.PI,g=.03*Math.cos(w);a.setXYZ(k++,h[0]+dir*(q[0]-t[1]*g),h[1]+q[1]+t[0]*g,z+.036*Math.sin(w))}});
+    a.needsUpdate=true;m.geometry.computeVertexNormals()}
+  const pin=()=>{const o=add(root,new T.CylinderGeometry(.095,.095,.24,24),steel);o.rotation.x=Math.PI/2;return o};
+  for(const l of legs){l.th=add(root,box(.14,L,.16),wood);l.h=pin();
+    l.k=pin();l.k.scale.set(1.2,.85,1.2);l.f=new T.Group();root.add(l.f);l.f.scale.x=l.dir;
+    add(l.f,box(.62,.06,.2),wood,-.24,-.09,0);add(l.f,box(.14,.13,.24),wood2,-.56,-.135,0);for(const e of[-1,1])add(l.f,box(.1,.08,.05),wood2,.03,-.16,e*.085);
+    l.m=muscle(N,M);l.c=muscle(N,M);l.m.renderOrder=2;l.t=muscle(TN,TM);l.em=muscle(N,M);l.et=muscle(TN,TM);
+    add(top,box(.16,.1,.2),steel,l.x,.05,l.z)}
+  const tags=[['Inner flexor',1,'m'],['Front leg',1],['Back leg',3]].map(([t,i,c])=>{const e=document.createElement('div');e.className='tag '+(c||'');e.textContent=t;stage.append(e);return{e,l:legs[i],c}});
+  look=()=>{ani.visible=S.animal;wt.forEach((w,i)=>w.visible=i<S.load);for(const m of[wood,wood2]){m.transparent=S.xray;m.opacity=S.xray?.3:1;m.depthWrite=!S.xray;m.needsUpdate=true}};
+  let az=.42,el=.2,W=1,Hh=1;
+  const size=()=>{W=stage.clientWidth;Hh=stage.clientHeight;R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix();G.dirty=true};
+  const ro=new ResizeObserver(size);ro.observe(stage);size();
+  const cv=R.domElement;
+  const pts=new Map();let gap=0;
+  cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){az-=(e.clientX-p[0])*.009;el=Math.min(1.2,Math.max(.03,el+(e.clientY-p[1])*.006))}
+    p[0]=e.clientX;p[1]=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)G.cam.zoom=Math.min(1.8,Math.max(.6,G.cam.zoom*gap/d));gap=d}G.dirty=true});
+  for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete(e.pointerId);gap=0});
+  cv.addEventListener('wheel',e=>{e.preventDefault();G.cam.zoom=Math.min(1.8,Math.max(.6,G.cam.zoom*Math.exp(e.deltaY*.001)));G.dirty=true},{passive:false});
+  const v=new T.Vector3(),bar=(o,a,b,z)=>{o.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,z);o.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.PI/2};
+  draw3=()=>{
+    root.updateMatrixWorld();top.position.y=q.y;top.rotation.set(-Math.atan(q.b),0,Math.atan(q.a));top.updateMatrix();
+    for(const l of legs){
+      v.set(l.x,0,l.z).applyMatrix4(top.matrix);const h=[v.x,v.y],z=v.z,d=Math.max(HMIN*.9,Math.min(v.y,L));
+      if(!G.act){l.w=phiOf(v.y);l.r=0}l.phi=l.w;const ft=[h[0]+l.dir*L*Math.cos(l.w),h[1]-L*Math.sin(l.w)];l.f.rotation.z=l.dir*l.r;
+      bar(l.th,h,ft,z);l.h.position.set(h[0],h[1],z);l.f.position.set(ft[0],ft[1],z);l.k.position.set(ft[0],ft[1],z);
+      const b=flexor(nrm(1,l.dir*q.a),nrm(l.dir*(ft[0]-h[0]),ft[1]-h[1]),l.p,con(l),l.r),c=b.at(.5,-b.R),E=isE(),hf=S.mode==='ext';l.m.visible=l.t.visible=!hf;l.em.visible=l.et.visible=E;
+      const pull=S.mode==='pull'||E,mm=l.m.material;belly(l.m,b,h,l.dir,z,l.p);
+      if(mm.transparent===pull){mm.transparent=!pull;mm.opacity=pull?1:.2;mm.depthWrite=pull;mm.needsUpdate=true}
+      l.c.visible=!pull;if(!pull){mm.color.copy(lin('#d9d2c0'));belly(l.c,b,h,l.dir,z,sh(l),true);l.c.material.color.set(mix(con(l))).convertSRGBToLinear()}tendon(l.t,b.te,h,l.dir,z);l.K=[h[0]+l.dir*c[0],h[1]+c[1]];if(E){const x=extensor(nrm(1,l.dir*q.a),nrm(l.dir*(ft[0]-h[0]),ft[1]-h[1])),k=x.at(.5,x.R);belly(l.em,x,h,l.dir,z,l.p);tendon(l.et,x.te,h,l.dir,z);l.K=[h[0]+l.dir*(k[0]-.2),h[1]+k[1]]}l.A=ft;l.F=ft;l.zz=z}
+    const C=G.cam,D=Math.max(8.2+1.6*C.ani,(8.8+2.2*C.ani)/cam.aspect)*C.zoom*(1+.5*C.far+.3*C.up*C.ani+.2*C.nb),e2=el+.16*C.far,x=root.position.x*(.6-.3*C.far)+.5*C.nb,z=root.position.z*.5*C.far;sc.fog.near=D+2;sc.fog.far=D+14;
+    cam.position.set(x+Math.sin(az)*Math.cos(e2)*D,.62+.35*C.up+.6*C.far+.38*C.ani+Math.sin(e2)*D,z+Math.cos(az)*Math.cos(e2)*D);cam.lookAt(x,.62+.35*C.up+.6*C.far+.38*C.ani,z);sun.position.set(root.position.x+3,7,root.position.z+5);sun.target.position.copy(root.position);
+    R.render(sc,cam);
+    for(const t of tags){const l=t.l;if(t.c){const s=isE()?'Outer extensor':'Inner flexor';if(t.e.textContent!==s)t.e.textContent=s}if(t.c)v.set(l.K[0]+l.dir*.1,l.K[1]-.1,l.zz);else v.set(l.F[0]-l.dir*.3,-SOLE-.12,l.zz+.15);
+      v.applyMatrix4(root.matrixWorld).project(cam);const w=t.e.offsetWidth,x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;
+      t.e.style.transform=`translate(${Math.min(W-w-6,Math.max(6,t.c?(isE()?x:x-w):x-w/2))}px,${Math.min(Hh-28,y-(t.c?12:0))}px)`}}
+}
+let txt='';
+function say(){const lo=legs.map(l=>l.phi/rad),mn=Math.min(...lo),mx=Math.max(...lo);
+  const t=!$('stage').querySelector('canvas')?'3D cannot be shown on this device':mx-mn>8?'Leaning toward the relaxed leg':mn>85?'Standing':mn>55&&Math.abs(q.vy)<.01?'Stopped before fully standing':isE()&&mn<25&&S.p>90&&Math.abs(q.vy)<.01&&legs.every(l=>l.p>.95)?'Too heavy to stand up':mn>25?(Math.abs(q.vy)<.01?'Stopped halfway':'Halfway'):'Crouching';
+  if(t!==txt)$('state').textContent=txt=t}
+let clock=0;
+const D2=180/Math.PI,U=1.4,ST=1.386,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},mixn=(a,b,u)=>a+(b-a)*u;
+const key=(k,t)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return mixn(k[i-1][1],k[i][1],ez((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+const env=(t,a,b,r=.25)=>ez((t-a)/r)*ez((b-t)/r);
+const STRIDE=2.65,HB=.453,F0=.38,F1=.85,N=400,gh=[],gf=[],wh=[],wf=[];
+for(let i=0;i<N;i++){const u=i/N;{let w,h;if(u<HB){w=Math.acos((.9-STRIDE*u)/L);h=L*Math.sin(w)}else{const s=(u-HB)/(1-HB),a=Math.acos(-.3/L),b=Math.acos(.9/L);w=mixn(a,b,ez(s));h=Math.max(mixn(L*Math.sin(a),L*Math.sin(b),s)+.45*Math.sin(Math.PI*s),L*Math.sin(w)+.12*Math.sin(Math.PI*s))}gh.push(h);wh.push(w)}
+ {let w,h;if(u>=F0&&u<F1){w=Math.acos(-(.3-STRIDE*(u-F0))/L);h=L*Math.sin(w)}else{const s=((u-F1+1)%1)/(1-F1+F0),a=Math.acos((STRIDE*(F1-F0)-.3)/L),b=Math.acos(-.3/L);w=mixn(a,b,ez(s));h=Math.max(mixn(L*Math.sin(a),L*Math.sin(b),s)+.45*Math.sin(Math.PI*s),L*Math.sin(w)+.12*Math.sin(Math.PI*s))}gf.push(h);wf.push(w)}}
+const sm=a=>a.map((_,i)=>{let s=0,n=0;for(let k=-24;k<=24;k++){const g=Math.exp(-k*k/200);s+=g*a[(i+k+N)%N];n+=g}return s/n}),Gh=sm(gh),Gf=sm(gf),Wh=sm(wh),Wf=sm(wf),at=(a,u)=>{u=((u%1)+1)%1*N;const i=Math.floor(u)%N;return mixn(a[i],a[(i+1)%N],u%1)};
+const TOT=10*STRIDE,RC=TOT/4/Math.PI,M=1200,path=[[0,0,0]];{let x=0,z=0,y=0;for(let i=1;i<=M;i++){const s=(i-.5)/M*TOT,k=(1-2*ez((s-TOT/2+.9)/1.8))/RC*Math.min(1,s/1,(TOT-s)/1);y+=k*TOT/M;x+=Math.cos(y)*TOT/M;z-=Math.sin(y)*TOT/M;path.push([x,z,y])}
+ const e=path[M].slice();path.forEach((p,i)=>{for(let j=0;j<3;j++)p[j]-=e[j]*i/M})}
+const G0=33.2,V=4.1,RA=.7,GT0=TOT/V+RA,dist=t=>{const s=cl(t-G0,0,GT0);return V*(s<RA?s*s/2/RA:s>GT0-RA?GT0-RA-(GT0-s)**2/2/RA:s-RA/2)},GE=G0+GT0;
+function hop(t,t0,hs,D){let s=t-t0,x=0,v0=null;const g=12;for(const[H_,dx]of hs){const v=Math.sqrt(2*g*H_),q=D*Math.PI/2/v,fl=2*v/g;if(v0!==null){const d=D*Math.PI/2/v0;if(s<d)return[U-D*Math.sin(Math.PI/2*s/d),x,0];s-=d}
+  if(s<q)return[U-D*Math.cos(Math.PI/2*s/q),x,.5*Math.sin(Math.PI*s/q)];s-=q;if(s<fl){const u=s/fl;return[U+v*s-g*s*s/2,x+dx*u,Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)*.24*Math.sign(dx)]}s-=fl;x+=dx;v0=v}
+  const d=D*Math.PI/2/v0;return s<d?[U-D*Math.sin(Math.PI/2*s/d),x,0]:[U-D+(ST-U+D)*ez((s-d)/.6),x,0]}
+const J0=27.75,B0=GE+.1,E0=GE+2.7;
+const KF=[[6.3,ST],[7.1,.5],[7.6,.4],[8.1,.5],[8.7,.38],[9.8,.38],[10.6,ST],[25.2,ST],[25.8,.42],[J0,.42],[J0+.2,ST],[B0,ST],[B0+.35,.4],[B0+1.7,.4],[B0+2.1,ST]],KH=[[6.3,ST],[7,1.4],[13.2,ST],[13.85,.34],[14.1,.44],[14.35,.38],[19,.38],[19.6,ST],[25.2,ST],[25.8,.86],[J0-.35,.86],[J0,.42],[J0+.2,ST],[E0,ST],[E0+.6,.34],[E0+.85,.44],[E0+1.1,.38]];
+function pose(t){let hf=key(KF,t),hh=key(KH,t),b=0,x=0,z=0,yaw=0,w=null;
+  hf+=.012*Math.sin(clock*3.4)*(hf>1.3);hh+=.008*Math.sin(clock*3.4+1)*(hh>1.3);
+  const sk=env(t,21.4,23.5);if(sk>0){hf-=.17*sk;hh-=.17*sk;b=.19*Math.sin((t-21.4)*2*Math.PI*4.6)*sk;yaw=.07*Math.sin((t-21.4)*2*Math.PI*4.6-1)*sk}
+  for(const[a,c]of[[25.9,J0-.3],[B0+.4,B0+1.7]]){const wg=env(t,a,c);yaw+=.1*Math.sin((t-a)*2*Math.PI*2.4)*wg;b+=.07*Math.sin((t-a)*2*Math.PI*2.4+.6)*wg;hh+=.05*Math.sin((t-a)*2*Math.PI*4.8)*wg}
+  if(t>=J0&&t<G0-1){const h=hop(t,J0,[[.95,1.3],[.55,-1.3]],.98);hf=h[0]+h[2];hh=h[0]-h[2];x=h[1]}
+  const g=ez((t-G0)/.45)*ez((GE+.1-t)/.4);if(t>G0){const d=dist(t),i=d/TOT*M,k=Math.min(M-1,Math.floor(i)),p=path[k],r=path[k+1];x=mixn(p[0],r[0],i-k);z=mixn(p[1],r[1],i-k);yaw+=mixn(p[2],r[2],i-k);
+    if(g>0){const u=d/STRIDE,c=(r[2]-p[2])*M/TOT;hf=mixn(hf,at(Gf,u),g);hh=mixn(hh,at(Gh,u),g);b+=.12*c/.47*g*.6;w=l=>{const v=u-(l.z>0?.035:-.035)*1;return at(l.x>0?Wf:Wh,v)}}}
+  return{hf,hh,b,x,z,yaw,w,g}}
+const ACTS={nobi:['Stretch',5.9,10.9,0,'Front legs reach forward: a stretch'],sit:['Sit',12.9,19.8,16,'Back flexors relax: a sit'],shake:['Shake',21,23.8,0,'Left and right relax in turn: a shake'],jump:['Jump',25,31.4,0,'Aim, contract all at once, and jump'],run:['Run around',32.7,E0-.4,0,'Contract, relax, and repeat quickly']};
+$('acts').innerHTML=Object.entries(ACTS).map(([k,a])=>`<button id="a_${k}" data-k="${k}" aria-pressed="false">${a[0]}</button>`).join('');
+$('mets').innerHTML=names.map((n,i)=>`<div>${n}<i><b id="mb${i}"></b></i></div>`).join('');
+let next=null;
+function play(k){const A=G.act;
+  if(A){if(A.k==='sit'){next=k==='sit'?null:k;if(A.t<=ACTS.sit[3]+.01)A.t=18.95+Math.max(0,1-(A.t-12.9)/1.1)*.6;A.up=true}else if(A.k!==k)next=k;else return;ui2();return}
+  G.act={k,t:ACTS[k][1],n:0,y0:q.y,a0:q.a,b0:q.b,p0:legs.map(l=>l.p),w0:legs.map(l=>l.w??PMAX)};Object.assign(S,{mode:isE()?'ext':'press',p:100,load:0,off:[0,0,0,0]});ui();ui2()}
+function ui2(){for(const b of $('acts').children)b.setAttribute('aria-pressed',(next||(G.act&&!(G.act.k==='sit'&&G.act.up)&&G.act.k))===b.dataset.k)}
+function endAct(){G.act=null;G.root.position.set(0,0,0);G.root.rotation.y=0;Object.assign(q,{y:HMAX-.001,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=1);G.cam.far=G.cam.up=G.cam.nb=0;const n=next;next=null;if(n)play(n);else ui2()}
+const k0=n=>ez(n/.35);
+function pose3(dt){const A=G.act,D=ACTS[A.k];A.n+=dt;A.t+=dt;if(D[3]&&!A.up&&A.t>D[3])A.t=D[3];if(A.t>=D[2]){endAct();return}
+  const t=A.t,P=pose(t),y=(P.hf+P.hh)/2,s=cl((P.hf-P.hh)/3,-.9,.9),ph=Math.asin(s),k=ez(A.n/.35);q.y=mixn(A.y0,y,k);q.a=mixn(A.a0,Math.tan(ph),k);q.b=mixn(A.b0,P.b,k);
+  const sa=Math.sin(Math.atan(q.a));legs.forEach((l,i)=>{const h=q.y+l.x*sa+l.z*Math.sin(Math.atan(q.b)),g=Math.asin(cl(h/L,.2,1));let w=h<U?g:Math.PI/2-.56*ez((h-U)/.7);if(P.w)w=mixn(w,P.w(l),P.g);const fwd=A.k==='nobi'&&l.x>0&&h<U;if(fwd)w=Math.PI-g; 
+    let gap=h-L*Math.sin(w);if(gap<0&&h<U){w=fwd||P.w&&P.w(l)>Math.PI/2?Math.PI-g:g;gap=0}
+    l.w=w;l.r=.4*ez(gap/.55);l.p=mixn(A.p0[i],fwd&&isE()?1:cl(((fwd?g:w)*D2-20)/64),k)});
+  G.root.position.set(P.x,0,P.z);G.root.rotation.y=P.yaw;
+  G.cam.nb=A.k==='nobi'?cl((HMAX-P.hf)/.9)*k0(A.n):0;
+  G.cam.far=A.k==='run'?ez((t-D[1])/1.4)*ez((D[2]-t)/1.4):0;G.cam.up=A.k==='jump'?ez((t-J0+.5)/.6)*ez((31.2-t)/.7):0}
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)play(b.dataset.k)});
+$('t_how').addEventListener('pointerdown',()=>{next=null;if(G.act)endAct()},true);
+function tab(k){document.body.dataset.tab=k;(k==='how'?$('xray').parentNode:$('stage')).append($('animal'));for(const n of['move','how','ask','movie']){$('t_'+n).hidden=n!==k;$('n_'+n).setAttribute('aria-selected',n===k)}$('panel').scrollTop=0;if(k!=='movie')for(const v of['v1','v2','v3'])$(v).pause();G.dirty=true}
+for(const n of['move','how','ask','movie'])$('n_'+n).addEventListener('click',()=>tab(n));
+const VS=['v1','v2','v3'];for(const v of VS)$(v).addEventListener('play',()=>VS.forEach(o=>o!==v&&$(o).pause()));
+function crouch(){if(!isE()||G.act)return;Object.assign(q,{y:HMIN,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=0)}
+function model(k){next=null;if(G.act)endAct();Object.assign(S,{mode:k==='ext'?'ext':'press',p:100,off:[0,0,0,0]});crouch();ui();mui()}
+function mui(){const E=isE();$('k_flex').setAttribute('aria-pressed',!E);$('k_ext').setAttribute('aria-pressed',E);$('ttl').textContent=(E?'Extensor':'Flexor')+' Table';$('mhead').textContent=(E?'Extensor':'Flexor')+' contraction';$('a_jump').hidden=E;$('a_run').style.gridColumn=E?'span 6':'';$('gflex').hidden=E;$('gext').hidden=!E;G.dirty=true}
+for(const k of['flex','ext'])$('k_'+k).addEventListener('click',()=>{if(isE()!==(k==='ext'))model(k)});
+$('animal').addEventListener('click',()=>{S.animal=!S.animal;ui();anim()});
+function anim(){$('animal').textContent=S.animal?'Remove head and tail':'Add head and tail';G.dirty=true}
+function pet(dt){const C=G.cam,to=S.animal?1:0;if(C.ani!==to){C.ani=calm||Math.abs(to-C.ani)<.004?to:C.ani+(to-C.ani)*Math.min(1,dt*7);G.dirty=true}
+  if(!S.animal||!G.hd)return;const A=G.act,k=A&&A.k,ph=Math.atan(q.a),live=document.body.dataset.tab==='move'&&(A||!calm);
+  const w=k==='shake'?Math.sin(clock*24)*.3:0,sp=k==='sit'||k==='nobi'?15:A?11:5,am=A?.55:.3,e=Math.min(1,dt*10),h=G.hd.rotation,l=G.tl.rotation;
+  h.z+=(-ph*.75+(k==='run'?Math.sin(clock*9)*.06:0)-h.z)*e;h.x+=(w-h.x)*Math.min(1,dt*30);l.z+=(-.75-Math.max(0,ph)*.5-l.z)*e;l.y=live?Math.sin(clock*sp)*am:0;
+  if(live)G.dirty=true}
+const MN={ext:'Extensors only',co:'Extensors and flexors contract together',press:'Flexors contract and raise internal pressure (Hypothesis 2: the Sato Method)',only:'Only the internal pressure of the flexors rises (Hypothesis 1)',pull:'Flexors only pull (Conventional idea)'};
+function stopAt(mode,load,F=FN){const s={...S},k={...q},p=legs.map(l=>l.p);
+  Object.assign(S,{mode,p:100,load:((KGT+load)*FN/F-KGT)/KGW,off:[0,0,0,0]});Object.assign(q,{y:HMIN,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=0);
+  let last=-1;for(let i=1;i<=24000;i++){step(1/960);if(i%960===0){if(i>2880&&Math.abs(q.y-last)<2e-6)break;last=q.y}}
+  const d=Math.round(phiOf(q.y)/rad);Object.assign(S,s);Object.assign(q,k);legs.forEach((l,i)=>l.p=p[i]);return d}
+function limit(mode,F=FN){const ok=n=>stopAt(mode,n,F)>85;if(!ok(-KGT*.75))return null;let a=-KGT*.75,b=20;while(ok(b)&&b<2000){a=b;b*=2}for(let i=0;i<9;i++){const m=(a+b)/2;ok(m)?a=m:b=m}return a}
+const word=d=>d>85?'It stands.':d>55?'It stops before fully standing.':d>=17?'It stops halfway.':'Too heavy to lift.';
+const WHY={ext:'The pull of the extensors is almost the same in a crouch and when standing. The most force is needed in a deep crouch, so if it is not enough there, the table does not rise at all.',
+  co:'In a deep crouch the flexors help the table stand, but from about 40° they pull it back down instead. So it balances against the extensors and stops partway.',
+  press:'Internal pressure opens the joint most strongly in a crouch and weakens as the table stands. With a heavy load, force runs short near the end and it stops.',
+  only:'With pressure only, there is no added tendon force, so it is weaker than when contraction is included.',
+  pull:'When the flexors only pull, above 30° they act to fold the joint, so the table stops at 30° even with no weights.'};
+const jcache={};let jsig='';
+const jrows=n=>jcache[n]??=['press','only','ext','co','pull'].map(m=>{const d=stopAt(m,n*KGW);return{m,d,f:jointF(m,Math.max(15,d)*rad,1,n)}});
+function joints(){const s=S.load+S.mode;if(s===jsig)return;jsig=s;const r=jrows(S.load),mx=Math.max(...r.flatMap(x=>x.f));
+  $('jt').innerHTML=r.map(x=>`<div class="jr${x.m===S.mode?' on':''}"><b><span>${MN[x.m].replace(/^(.*) \((.*)\)$/,'<em>$2</em>$1')}</span><span>${x.d}°</span></b>${['Top joint','Ankle'].map((t,i)=>`<div><span>${t}</span><i><u style="width:${x.f[i]/mx*100}%"></u></i><strong>${x.f[i]} N</strong></div>`).join('')}</div>`).join('')}
+const cm=v=>Math.round(v*UM*100);
+const modes=t=>/together|both|co-?contract|same time|flexors? (and|with|plus|\+) (the )?extensors?|extensors? (and|with|plus|\+) (the )?flexors?/.test(t)?['co']:/extensor/.test(t)?['ext']:/pressure (only|alone)|(only|just) (the )?(internal )?pressure/.test(t)?['only']:/\bpull/.test(t)?['pull']:/flexor|pressure/.test(t)?['press']:null;
+const NW=['one','two','three','four','five','six','seven','eight','nine','ten'];
+const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[’]/g,"'").replace(/kilograms?|kilos?|\bkgs\b/g,'kg').replace(/newtons?/g,'n').replace(new RegExp('\\b('+NW.join('|')+')(?= (weights?|kg|n)\\b)','g'),m=>NW.indexOf(m)+1).replace(/(\d),(\d{3})\b/g,'$1$2').replace(/\s+/g,' ').trim();
+const FAQ=[
+  [/(max\w*|how (much|high|strong|many)|number|value).*pressure|pressure.*(max\w*|how (much|high|many)|number|value)|kpa|mmhg|atmosphere/,()=>{const A=Math.PI*(.155*UM)**2,P=(FN-KS*TEN*NU)/A;return`The maximum muscle pressure is about ${Math.round(P/1000)} kPa (about ${Math.round(P/133.3/10)*10} mmHg). Of the ${FN} N the muscle pulls with, about ${Math.round(KS*TEN*NU/10)*10} N goes to the tendon. The rest is assumed to be taken up by the widest part of the sleeve (about ${(.31*UM*100).toFixed(0)} cm across). This is a calculation, not a measured value.`}],
+  [/tendon.*(sleeve|where|inner|membrane|attach|connect)|(sleeve|membrane|inner).*tendon|(real|actual).*(muscle|tendon)|fascia|muscle fib(er|re)/,()=>'In this model, the tendon attaches only to the sleeve, not to the inner muscle. In real muscle, both the ends of the inner muscle (muscle fibers) and the sleeve (fascia) connect to the tendon. Force travels from the fiber ends to the tendon, and also sideways from the fibers through the membrane to the tendon. Attaching it only to the sleeve is a simplification for the model.'],
+  [/(hypothes|sato|conventional|general)/,()=>'It is generally said that muscles produce force by contracting (pulling only = the conventional idea). The Sato Method goes further and adopts a mechanical model that also uses internal pressure. Hypothesis 1 is the idea that the internal pressure of the flexors rises. Hypothesis 2 is the Sato Method idea: the flexors contract and raise internal pressure at the same time.'],
+  [/(jump|leap|bounce|float)/,t=>/button|gone|missing|\bno\b|disappear/.test(t)&&/extensor/.test(t)?'The illustrative jump is left out of the extensor model. The Jump button is in the flexor model.':'When the table lifts slightly with the extensors only in How it works, that is a calculated result. The extensors keep pulling the same way until the table is upright, and nothing stops them, so momentum lifts it about 3.5 cm (no weights). Jump and Run around in Moves are illustrative, not calculated.'],
+  [/(body weight|table.*(weigh|heavy|kg)|(weigh|heavy|kg).*table|dog.*(weigh|heavy|kg)|(weigh|heavy|kg).*dog)/,()=>`The table is ${KGT} kg, which stands for the weight of the dog. Each weight is ${KGW} kg, and with the maximum of 5 the total is ${KGT+KGW*5} kg. The head and tail are not included in the calculation.`],
+  [/(how heavy|weigh\b|how many kg|how much (is|does))/,()=>`Each weight is ${KGW} kg, and the table is ${KGT} kg.`],
+  [/(height|tall|how high|\bbig\b|size|length|\blong\b|width|\bwide\b|\bcm\b|centimet)/,t=>/muscle|extensor|flexor|shorten/.test(t)?`The extensors shorten by about ${cm(ESL.slice(15,91).reduce((a,b)=>a+b*rad,0))} cm from the crouch to standing. The inner muscle of the flexors becomes ${SHORT*100}% shorter at 100% contraction. The current length is shown under the close-up in How it works.`:`The height to the top of the table is about ${cm(L+.43)} cm when standing and about ${cm(HMIN+.43)} cm in the deepest crouch. The legs are ${cm(L)} cm, the top is ${cm(2*X+.5)} cm long and about 1 m wide. With the head added, it is about 144 cm when standing.`],
+  [/joints?.*(force|load|burden|stress|press)|(force|load|burden|stress).*joints?|burden/,t=>{const r=Object.fromEntries(jrows(0).map(x=>[x.m,x.f])),z=/disappear|zero|gone|go away|reduce|less|decrease/.test(t);return(/which|where/.test(t)?(/extensor/.test(t)?'The top joint (between table and leg). ':/flexor/.test(t)?'Both the top joint and the ankle. ':''):'')+(z?'It does not become zero, but it is greatly reduced. Body weight and tendon force remain. ':'')+`With no weights, the force pressing on the joints of one leg is: flexors standing by internal pressure, about ${r.press[0]} N at the top joint and ${r.press[1]} N at the ankle; extensors only, about ${r.ext[0]} N and ${r.ext[1]} N; flexors only pulling, about ${r.pull[0]} N and ${r.pull[1]} N; extensors and flexors together, about ${r.co[0]} N and ${r.co[1]} N. The extensors cross only the top joint, while the flexors cross both the top joint and the ankle. These values assume that the sleeve takes up the muscle force. They are not measured.`}],
+  [/(how many n\b|contraction force|muscle force|pulling force|how strong|strength|\bforce\b)/,()=>`Each muscle pulls with ${FN} N (enough to hold about ${Math.round(FN/9.8)} kg). The extensors and flexors are the same. The strength of the internal pressure is set equal to the work done by a ${FN} N muscle shortening.`],
+  [/(speed|fast|quick|velocity)/,()=>'The calculation reduces the force of a muscle the faster it shortens. The maximum shortening speed is a provisional value of 6 muscle lengths per second. It does not affect the angle where the table stops.'],
+  [/(assum|provisional|real\b|really|true|correct|accura|trust|actual|evidence|basis|calculat|illustrat)/,()=>'The angles in How it works are calculated results. The movements in Moves are illustrative. The weights, muscle force, attachment points, and the way internal pressure changes with angle are provisional values chosen for explanation. They are not measured.'],
+  [/(tendon|two-joint|two joint|biarticular|\btoes?\b)/,()=>'The flexor is a two-joint muscle. It attaches under the table near the joint, becomes a tendon, goes around the ankle, and attaches to the toe. When the inner muscle shortens, the tendon stretches slightly, and the internal pressure of the sleeve it attaches to rises. In the pressure-only case, the muscle is assumed to take up the slack of the tendon, with no force acting on the tendon.'],
+  [/(differen|compar|which|stronger|versus|\bvs\b)/,()=>{const a=limit('press'),b=limit('ext');return`The heaviest load it can stand up with from a crouch is about ${Math.floor(a*10)/10} kg for flexors that contract and raise internal pressure, and about ${Math.floor(b*10)/10} kg for the extensors only. Internal pressure is strong in a crouch, while the extensors are strong just before standing. The amount of work done by the muscles is set to be almost the same.`}],
+  [/pressure (only|alone)|(only|just) (the )?(internal )?pressure/,()=>`With pressure only, it stands with no weights and with 1 weight (${KGW} kg). It stops at ${stopAt('only',2*KGW)}° with 2 weights and ${stopAt('only',3*KGW)}° with 3. `+WHY.only+' The muscle is assumed to take up the slack of the tendon, with no force acting on the tendon.'],
+  [/\bpull/,()=>WHY.pull],
+  [/pressure/,()=>'When the inner muscle shortens inside the sleeve, it becomes thicker, and the pressure inside the sleeve (internal pressure) rises. In this model, that pressure acts to open the joint, and the leg stands. '+WHY.press],
+  [/(together|both|same time|halfway)/,()=>WHY.co],
+  [/extensor/,()=>'The extensor is the muscle on the outer side of the joint. It runs from the outside of the leg, around the joint, to the edge of the table. When it shortens, it extends the joint and the table stands. '+WHY.ext],
+  [/(flexor|how does|mechanism|stand|why)/,()=>'The flexor is the muscle on the inner side of the joint. If it only pulls, the table stops at 30°. But when the inner muscle shortens and the internal pressure of the sleeve rises, the joint opens and the table stands.'],
+  [/(head|tail)/,()=>'You can add or remove the head and tail with the button at the lower right in Moves, or next to See through the wood in How it works. They only change the look, not the calculation.'],
+  [/(rotate|turn|zoom|bigger|smaller|control|how (do|to|can)|use|move)/,()=>'Drag with one finger to rotate the table, and use two fingers to change its size. The buttons in Moves make it move like a dog. In How it works you can change the contraction and the weights. Switch between flexors and extensors at the upper right.'],
+  [/(dog|stretch|\bsit|shake)/,()=>'The table is treated as a four-legged animal. Reaching the front legs forward makes a stretch, and relaxing the back legs makes a sit. These movements are illustrative.']];
+function answer(raw){const t=norm(raw),why=/why|reason/.test(t),F=(t.match(/(\d+(?:\.\d+)?) ?n\b/)||[])[1],kg=(t.match(/(\d+(?:\.\d+)?) ?kg\b/)||[])[1],n=(t.match(/(\d+) (?:weights?)\b/)||[])[1],none=/(no|without( any)?|zero) weights?\b|unloaded/.test(t),mass=/how heavy (is|are)|weigh\b|how much (is|does)|(each|1) weight (is|heavy)/.test(t);
+  const ms=modes(t)||(/halfway/.test(t)&&why?['co']:['press','ext','co']),f=F?Math.min(1e5,Math.max(1,+F)):FN,fs=F?`If each muscle has ${f} N: `:'';
+  if(/\bnow\b|current/.test(t)&&/angle|state|degree/.test(t)&&!kg&&!n)return{a:`The joint of the front right leg is now at ${Math.round(legs[1].phi/rad)}°. The display says “${$('state').textContent}”.`};
+  if(/how (many|much) (kg|weights?)|how heavy (a |of a )?(load|weight)|how much (can|could)|what weight|limit|max\w*|heaviest/.test(t)&&!mass&&!/body weight|pressure.*max|max\w* (muscle |internal )?pressure|kpa|mmhg|atmosphere|contraction force|height|tall/.test(t)){
+    const L2=ms.map(m=>{const x=limit(m,f);return`${MN[m]}: ${x===null||x<0?'cannot stand even with no weights':'up to about '+(Math.floor(x*10)/10)+' kg'}`});return{a:fs+'The heaviest load it can stand up with from a crouch.',li:L2}}
+  if(!mass&&(kg||n||none||F&&/stand|hold|angle|stop|halfway|rise/.test(t))){const tot=/body|total|overall|whole|dog|table/.test(t)&&kg,load=tot?+kg-KGT:none?0:kg?+kg:n?n*KGW:0;
+    if(KGT+load<=0||load>5000)return{a:'That weight cannot be calculated. Please ask with a value between 1 kg and 5000 kg.'};
+    const r=ms.map(m=>[m,stopAt(m,load,f)]),go=!F&&Number.isInteger(load/KGW)&&load>=0&&load<=5*KGW?{m:ms[0],n:load/KGW}:null,c=load/KGW;
+    return{a:fs+(tot?`With a total of ${+kg} kg`:load?`With a load of ${load} kg${load%KGW||c>5?'':` (${c} weight${c>1?'s':''})`}`:'With no weights')+', after contracting 100% from a crouch:',li:r.map(([m,d])=>`${MN[m]}: ${d}°. ${word(d)}`),b:why||ms.length===1?r.filter(([m,d])=>d<=85).map(([m])=>WHY[m]).join(' '):'',go}}
+  for(const[re,fn]of FAQ)if(re.test(t))return{a:fn(t)};
+  return{a:'There is no answer for that question yet. You can ask about weight, height, muscle force, the load it can stand with, internal pressure, or the difference between extensors and flexors. Please try asking in another way.',no:true}}
+$('chips').innerHTML=['How many kg can the extensors only stand with?','Can it stand with 2 weights?','Why does it stop halfway when both contract together?','With 1000 N muscles, how many kg can it hold?','Does the load on the joints go away?','What are the assumptions?','Where does the tendon attach?','What is the maximum muscle pressure?'].map(t=>`<button type="button">${t}</button>`).join('');
+function ask(t){t=t.trim().slice(0,200);if(!t)return;let r;try{r=answer(t)}catch(e){console.error(e);r={a:'The calculation failed partway. Please ask again.'}}
+  const d=document.createElement('article'),el=(n,x)=>{const e=document.createElement(n);e.textContent=x;d.append(e);return e};el('h3',t);el('p',r.a);
+  if(r.li){const u=el('ul','');for(const x of r.li){const i=document.createElement('li');i.textContent=x;u.append(i)}}if(r.b)el('p',r.b);
+  if(r.go)el('button','See this on the table').addEventListener('click',()=>{const E=r.go.m==='ext'||r.go.m==='co';next=null;if(G.act)endAct();if(isE()!==E)model(E?'ext':'flex');tab('how');$('m'+r.go.m).click();$('w'+r.go.n).click();$('up').click();if(!E){Object.assign(q,{y:HMIN,a:0,b:0,vy:0,va:0,vb:0});legs.forEach(l=>l.p=0)}});
+  $('log').prepend(d);while($('log').children.length>30)$('log').lastChild.remove();$('panel').scrollTop=0;G.dirty=true;return r}
+$('askf').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value);$('askq').value='';$('askq').blur()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+
+let sig='';
+function paint(){const A=G.act,s=[q.y,q.a,q.b,...legs.map(l=>l.p)].map(v=>v.toFixed(4)).join()+S.mode+S.load+S.xray+(A?A.t+clock:'');
+  if(s===sig&&!G.dirty)return;sig=s;G.dirty=false;draw3();const tb=document.body.dataset.tab;
+  if(tb==='how'){cut();joints()}else if(tb==='move')legs.forEach((l,i)=>{const b=$('mb'+i);b.style.width=(l.p*100).toFixed(1)+'%';b.style.background=mix(l.p)});
+  if(A){const m=A.k==='sit'&&A.up?'Contract, and it stands':isE()?ACTS[A.k][4].replace('flexors','extensors'):ACTS[A.k][4];if(m!==txt)$('state').textContent=txt=m}else say()}
+function start(d){
+  if(d&&d.s)Object.assign(S,d.s);else S.p=100;
+  try{init3()}catch(e){console.error(e);$('state').textContent='3D cannot be shown on this device'}
+  ui();ui2();anim();mui();tab(d&&d.tab||'how');Object.assign(q,{y:HMAX-.001});legs.forEach(l=>l.p=S.p/100);if(calm)for(let i=0;i<9600;i++)step(1/960);
+  document.fonts?.ready.then(()=>G.dirty=true);let last=performance.now();
+  (function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;tick(dt);requestAnimationFrame(loop)})(last)}
+function tick(dt){clock+=dt;if(G.act)pose3(dt);if(!G.act)for(let i=0,n=Math.round(dt*960);i<n;i++)step(1/960);if(G.root){pet(dt);paint()}}
+$('t_how').addEventListener('input',()=>G.dirty=true);$('t_how').addEventListener('click',()=>G.dirty=true);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S,tab:document.body.dataset.tab}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+window.__p={ask,answer,S,q,legs,G,play,tab,run:(s,h=1/60)=>{for(let i=0;i<s/h;i++)tick(h)}};
+
+}</script><script src="dl.js?1"></script>
+</body></html>
