@@ -25,6 +25,10 @@
   for (let i = 0; i < 170; i++) { const p = { k: KD[i % 9], i, ph: rnd(0, 6), had: i % 4 }; place(p); p.a = 1; if (i % 5 === 0) { p.st = 2; p.s = rnd(120, 880); p.v = rnd(-.65, .65) } Q.push(p) }
   const size = k => k === 'w' ? 15 : k === 'd' ? 15 : 14;
   let sayT = '';
+  const TIPS = []; for (const [x, y] of PATHS.tips.map(([x, y]) => [(x - 60) * .6111 - 330, y * .6111]).sort((a, b) => a[0] - b[0])) if (x > -60 && x < 740 && y < 200 && (!TIPS.length || x - TIPS[TIPS.length - 1][0] > 62)) TIPS.push([x, y]);      // 全体図の中の、毛細リンパ管の先
+  // 全体図: 毛細リンパ管のわきの深い所から上がり、折り返して先へ入る矢印(TURN)と、真皮の全体から集まる水(RAIN)
+  const TURN = TIPS.map(([x, y]) => [[x - 34, y + 86], [x - 46, y - 30], [x - 12, y - 34], [x - 3, y + 7]]);
+  const RAIN = []; { const r = seeded(23); for (const [x, y] of TIPS) for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1, a = x + s * (10 + 36 * r()), b = 150 + 92 * r(); RAIN.push([[[a, b], [a + s * 6, lerp(b, y, .6) - 12], [x + s * 14, y - 26], [x, y + 8]], r(), .3 + .16 * r()]) } }
   SCENES[3] = {
     get w() { return TALL ? 1000 : 1800 }, get h() { return TALL ? 1430 : 1000 }, title: '毛細リンパ管の中：蓋の開閉（仮説）', skin: true, fast: false,
     say(e, de, S) { if (S.skin && S.push) return '押すと蓋は閉じたまま。流れるのは、弁のある集合リンパ管の中だけ'; const g_ = Math.max(e, Math.abs(S.d)); if (g_ > .4) return Math.abs(S.d) > e ? '皮膚をずらす：コラーゲン線維が引かれ、蓋が開き、間質液が入る' : '筋肉が縮む：コラーゲン線維が引かれ、蓋が開き、間質液が入る'; return S.on || S.skin ? '力がゆるむ：蓋が閉じ、中の液は先へ流れる' : 'スイッチを押すと、蓋が開きます' },
@@ -44,11 +48,22 @@
     draw(t, S) {
       // 左: 全体のどこを見ているか
       const q = TALL ? .74 : 1, ox = TALL ? 20 : 30, oy = TALL ? 16 : lerp(170, 20, P), w = 690 * q, h = 560 * q; g.save(); g.beginPath(); g.rect(ox, oy, w, h); g.clip();
-      if (Math.abs(S.d) > .002 || S.skin) frame(S.push ? S.d < 0 ? 'q' : 'p' : S.d < 0 ? 'l' : 's', Math.abs(S.d), 330, 0, 690, 560, ox, oy, w, h); else { g.fillStyle = '#fff'; g.fillRect(ox, oy, w, h); frame('m', S.e, 540, 0, 1129, 816, ox, oy + 61 * q, w, 499 * q) }
+      const sd = Math.abs(S.d), V = [330, 0, 690, 560, ox, oy, w, h];
+      if (P > .01 && sd < .03) frame('k', P, ...V);                // 押していくところ(皮膚が表皮の厚みの約1/3へこむ)
+      else if (sd > .002 || S.skin) { if (P < .99) frame(S.d < 0 ? 'l' : 's', sd, ...V); if (P > .01) { g.globalAlpha = P; frame(S.d < 0 ? 'q' : 'p', sd, ...V); g.globalAlpha = 1 } } else { g.fillStyle = '#fff'; g.fillRect(ox, oy, w, h); frame('m', S.e, 540, 0, 1129, 816, ox, oy + 61 * q, w, 499 * q) }
       g.restore(); g.strokeStyle = '#9aa3bb'; g.lineWidth = 2; g.strokeRect(ox, oy, w, h);
-      const f = S.d < 0 ? -1 : 1, tx = ox + (174 + S.d * 38) * q, ty = oy + 166 * q;
+      const f = S.d < 0 ? -1 : 1, tx = ox + (174 + S.d * 38) * q, ty = oy + (166 + 11 * P) * q;
       tag(ox + 10, oy + 112 * q, '皮膚', '#96466a', { z: 24 }); tag(ox + 10, oy + 526 * q, '筋肉', '#961e28', { z: 24 }); tag(ox + 10, oy + 430 * q, 'ファシア空間', '#a66428', { z: 24 });
-      if (Math.abs(S.d) > .03) arrow(ox + 480 * q, oy + 34 * q, ox + (480 + f * (30 + 90 * Math.abs(S.d))) * q, oy + 30 * q, '#0e7832', 24);
+      const go = seg(G, .3, .8); if (go > .01 && S.skin && !S.push) {      // 全体図: 毛細リンパ管の先へ流れ込む、細く長い曲線の矢印
+        g.save(); g.beginPath(); g.rect(ox, oy, w, h); g.clip(); const at = P => P.map(([a, b]) => [ox + (a + S.d * 38) * q, oy + b * q]);
+        for (const [P, ph, v] of RAIN) { const u = (t * v + ph) % 1, [x, y] = cub(at(P), u * u * .35 + u * .65); spr('d', x, y, 6.5 * q, go * seg(u, 0, .12) * (1 - seg(u, .9, 1))) }
+        g.globalAlpha = go; for (const P of TURN) curved(at(P), '#125cd6', 4 * q); g.restore()
+      }
+      if (P > .05) {                                 // 弱い垂直応力(下向き)と弱いずり応力(皮膚にそった横向き)
+        const X = ox + (187 + S.d * 38) * q, a = seg(P, .05, .6), rx = ox + 680 * q; g.globalAlpha = a; arrow(X, oy + 42 * q, X, oy + (62 + 36 * P) * q, '#6440b4', 9 * q);
+        tag(rx, oy + 24 * q, '弱い垂直応力', '#6440b4', { z: 22, al: 'r' }); tag(rx, oy + (TALL ? 88 : 64) * q, '弱いずり応力', '#0e7832', { z: 22, al: 'r' });
+        if (sd > .03) { const n = (16 + 24 * sd) * f; g.globalAlpha = a * seg(sd, .03, .3); arrow(X - n * q, oy + 124 * q, X + n * q, oy + 124 * q, '#0e7832', 9 * q) } g.globalAlpha = 1
+      } else if (sd > .03) arrow(ox + 480 * q, oy + 34 * q, ox + (480 + f * (30 + 90 * Math.abs(S.d))) * q, oy + 30 * q, '#0e7832', 24);
       if (P > .86) this.milk(t, ox + 345 * q, oy + 354 * q, 26 * q);
       // 粒の名前。縦長の画面では右に縦へ並べ、入りきらない時は折り返す
       const z = fs(23); let X = TALL ? 600 : ox, Y = TALL ? 70 : oy + 610; g.font = `600 ${z}px ${FONT}`;
@@ -74,7 +89,7 @@
         for (let n = -3; n <= 2; n++) IT.forEach(([k, u, v], i) => { const X0 = X1 + (n + u) * L, m = seg(loc(X0) - .12 * (1 - u), .2, 1.15), X = X0 + m * L + 2 * Math.sin(t * 1.7 + i + n), id = (((n - c) % 8) + 8) % 8; if (k === 'w' && id % 2) k = 'g'; let e = (((X - X1) / L) % 1 + 1) % 1; e = Math.min(e, 1 - e); bit(k, X, cyy(X) + v * rad(X) * lerp(.45, .85, seg(e, .05, .3)), k === 'w' ? r * .2 : r * .27, i + id, 1, t, 0, 1) });
         for (let n = -1; n <= 2; n++) { const X = X1 + n * L, W = rad(X + 3), a = op(X), C = cyy(X); for (const sg of [-1, 1]) { const q = []; for (let i = 0; i <= 12; i++) { const u = i / 12, v = 1 - u, b = (A, B, C_, D_) => v * v * v * A + 3 * v * v * u * B + 3 * v * u * u * C_ + u * u * u * D_; q.push([b(X - 4, X + W * .5, X + W, X + W * 1.55), C + sg * W * b(.97, .86, lerp(.14, .82, a), lerp(.03, .66, a))]) } line(q, '#1e5832', 11); line(q, '#96d2a4', 5.5) } }
         for (const X of [-R * .62, 0, R * .62]) { const k = sq(X); if (k > .06) for (const sg of [-1, 1]) { const Y = cyy(X) + sg * (rad(X) + 18); g.globalAlpha = o * seg(k, .05, .4); arrow(X, Y + sg * (24 + 34 * k), X, Y, '#6440b4', 15) } }
-        const go = op(0) * seg(sq(0), .1, .5); if (go > .02) { g.globalAlpha = o * go; const X = lerp(-70, 10, seg(loc(0), .2, 1.15)); arrow(X, cyy(X), X + 105, cyy(X + 105), '#0e7832', 20) } g.globalAlpha = o
+        const go = op(0) * seg(sq(0), .1, .5); if (go > .02) { g.globalAlpha = o * go; const X = lerp(-85, -12, seg(loc(0), .2, 1.15)); arrow(X, cyy(X), X + 120, cyy(X + 120), '#0e7832', 13) } g.globalAlpha = o
       });
       g.restore(); g.globalAlpha = o; const on = op(0) > .5, st = on ? '弁が開き、先へ送る' : '弁が閉じ、もどらない', G1 = { z: 22, bg: '#0e7832', bd: '#fff' };
       if (TALL) { tag(545, 374, '集合リンパ管', '#0e5c2c', { z: 24 }); tag(990, 434, 'ミルキングアクション', '#fff', { ...G1, al: 'r' }) }
@@ -94,16 +109,21 @@
       for (const p of Q) if (p.st === 2) { const [x, y] = pt(p.s, p.v * .9); bit(p.k, x, y, size(p.k) * .95, p.i, p.a, t, Math.PI / 2, p.had) }
       this.walls();
       for (const p of Q) if (p.st === 1) { const m = mouth(p.m, 2); bit(p.k, p.x, p.y, size(p.k), p.i, 1, t, Math.atan2(m[1] - p.y, m[0] - p.x), p.had) }
-      if (G > .3) { const o = seg(G, .3, .8); g.globalAlpha = o; for (const m of [MOUTH[0], ...MOUTH.filter(m => !m.tip && m.s < 640)]) { const a = mouth(m, 0), b = mouth(m, 1); arrow(a[0], a[1], lerp(a[0], b[0], 1.1), lerp(a[1], b[1], 1.1), '#125cd6', 13) } g.globalAlpha = 1 }
+      // 流れ込む矢印は1つの開口部に1本だけ。始まりは虫眼鏡の外
+      if (G > .84) {                                 // 蓋と壁のすき間の真ん中を通し、蓋(弁)に重ねない
+        g.globalAlpha = seg(G, .84, .98);
+        for (const m of MOUTH.slice(1)) if (m.tip) { const [x, y] = pt(0, 0); curved([[x - 80, -R - 50], [x - 50, -R - 20], [x, y - 130], [x, y + 72]], '#125cd6', 6, true) } else if (m.s < 720) { const W = (s, k) => [wall(Math.max(112, m.s + s), m.sg, k)[0], TOP + OFF + m.s + s]; curved([[m.sg * (R + 30), W(-20, 0)[1]], W(-125, 147), W(-129, 113), W(89, -71)], '#125cd6', 5, true) }
+        g.globalAlpha = 1
+      }
       if (P > .05) {                                 // 押す力: 上と両わきから、管を閉じる向き
         g.globalAlpha = seg(P, .05, .6); const n = 10 * Math.sin(t * 3), T = pt(0, 0); arrow(T[0], T[1] - 118 + n, T[0], T[1] - 34 + n, '#6440b4', 20);
         for (const sg of [-1, 1]) for (const s of [185, 500]) { const a = wall(s, sg, 128 - n), b = wall(s, sg, 44 - n); arrow(a[0], a[1], b[0], b[1], '#6440b4', 20) }
         g.globalAlpha = 1
       }
-      const [lx, ly] = pt(300, 0); tag(lx, 90, '毛細リンパ管の中', '#0e7832', { z: 22, al: 'c' }); const [ax, ay] = wall(255, -1, 34); line([[ax, ay], [-235, ay + 12]], '#6a3a9c', 2.5); tag(-425, ay + 14, '係留フィラメント', '#6a3a9c', { z: 20 }); tag(SC < .5 ? 335 : 180, -330, 'コラーゲン線維', '#8a5a1e', { z: 20, R, al: SC < .5 ? 'r' : 'l' });
-      const [ex, ey] = wall(J[1][1] + 70, 1, 12); line([[ex, ey], [235, ey + 44]], '#0e5c2c', 2.5); tag(212, ey + 52, '内皮細胞', '#0e5c2c', { z: 20, R });
+      const [lx, ly] = pt(300, 0); tag(lx, lerp(212, 90, P), '毛細リンパ管の中', '#0e7832', { z: 22, al: 'c' }); const [ax, ay] = wall(lerp(205, 255, P), -1, 34); line([[ax, ay], [-235, ay + 12]], '#6a3a9c', 2.5); tag(-425, ay + 14, '係留フィラメント', '#6a3a9c', { z: 20 }); tag(SC < .5 ? 335 : 180, -330, 'コラーゲン線維', '#8a5a1e', { z: 20, R, al: SC < .5 ? 'r' : 'l' });
+      const [ex, ey] = wall(J[1][1] + 70, 1, 12); const eh = lerp(-14, 52, P); line([[ex, ey], [235, ey + eh - 8 * P]], '#0e5c2c', 2.5); tag(212, ey + eh, '内皮細胞', '#0e5c2c', { z: 20, R });
       if (P > .4) { const [x, y] = wall(TALL ? 325 : J[1][0] - 60, 1, 60); tag(x + (TALL ? -12 : 36), y - (TALL ? 6 : 50), '圧力で閉じたまま', '#fff', { z: 22, R, bg: '#c41422', bd: '#fff' }); tag(pt(710, 0)[0], 392, '弁がない', '#fff', { z: 22, bg: '#46526e', bd: '#fff', al: 'c' }) }
-      if (G > .4) { const [x, y] = wall(J[1][0] - 40, 1, 60); tag(x + 26, y - 6, '蓋が開く', '#fff', { z: 22, R, bg: '#0e7832', bd: '#fff' }) }
+      if (G > .4) { const [x, y] = wall(J[1][0] + 34, 1, 50); tag(x + 26, y, '蓋が開く', '#fff', { z: 22, R, bg: '#0e7832', bd: '#fff' }) }
     },
     // カシの葉のような輪郭でかみ合う細胞。ふちは点々のボタンで留まり、その間が開く
     leaves() {
@@ -121,7 +141,7 @@
     // 左右の壁の断面: どの細胞も上の端が外側、下の端が内側。上の端が外へ開く
     walls() {
       const cellW = (sg, a, b, n) => {
-        const o = [], i = [], L = b - a; for (let k = 0; k <= 26; k++) { const u = k / 26, s = lerp(a, b, u), lift = (9 + 50 * G) * (1 - seg(u, 0, .30)) - 7 * seg(u, .82, 1), th = 15 * Math.sin(Math.PI * clamp(.09 + u * .82)) ** .55; o.push(wall(s, sg, lift + th * .5)); i.push(wall(s, sg, lift - th * .5)) }
+        const o = [], i = [], L = b - a; for (let k = 0; k <= 26; k++) { const u = k / 26, s = lerp(a, b, u), lift = (9 + 60 * G) * (1 - seg(u, 0, .30)) - (7 + 12 * G) * seg(u, .82, 1), th = 15 * Math.sin(Math.PI * clamp(.09 + u * .82)) ** .55; o.push(wall(s, sg, lift + th * .5)); i.push(wall(s, sg, lift - th * .5)) }
         // 係留フィラメント: 1細胞に5本、ごく細い
         for (let k = 0; k < 5; k++) { const q = o[Math.round(2 + k * 5.4)], y = q[1] + 5 - 10 * PU; fil(q, [side(sg, y) - sg * 6, y]) }
         poly([...o, ...i.reverse()], '#6fc08a', '#1f6b3c', 2.6); const c = wall(lerp(a, b, .55), sg, 2), c2 = wall(lerp(a, b, .57), sg, 2); ell(c[0], c[1], 7.5, 23, '#6f86cc', '#3c4f98', 2, Math.atan2(c2[1] - c[1], c2[0] - c[0]) - Math.PI / 2)
@@ -129,7 +149,7 @@
       for (const sg of [-1, 1]) { const q = J[sg]; for (let n = q.length - 2; n >= 0; n--) cellW(sg, q[n] - 34, q[n + 1] + 10, n) }
       // 先端: 左右2枚の扉。真ん中が両側へ開く
       for (const sg of [-1, 1]) {
-        const o = [], i = [], end = J[sg][0] + 10; for (let k = 0; k <= 30; k++) { const u = k / 30, s = lerp(0, end, u ** 1.7), lift = 44 * G * (1 - seg(u, 0, .55)) - 7 * seg(u, .86, 1) + (sg > 0 ? 5 : 0) * (1 - seg(u, 0, .2)), th = 15 * Math.sin(Math.PI * clamp(.09 + u * .82)) ** .55, pu = 34 * G * (1 - seg(u, 0, .5)), a = wall(s, sg, lift + th * .5), b = wall(s, sg, lift - th * .5); o.push([a[0] + sg * pu, a[1]]); i.push([b[0] + sg * pu, b[1]]) }
+        const o = [], i = [], end = J[sg][0] + 10; for (let k = 0; k <= 30; k++) { const u = k / 30, s = lerp(0, end, u ** 1.7), lift = 44 * G * (1 - seg(u, 0, .55)) - (7 + 12 * G) * seg(u, .86, 1) + (sg > 0 ? 5 : 0) * (1 - seg(u, 0, .2)), th = 15 * Math.sin(Math.PI * clamp(.09 + u * .82)) ** .55, pu = 34 * G * (1 - seg(u, 0, .5)), a = wall(s, sg, lift + th * .5), b = wall(s, sg, lift - th * .5); o.push([a[0] + sg * pu, a[1]]); i.push([b[0] + sg * pu, b[1]]) }
         const A = o[4], B = o[13], L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, nx = uy * sg, ny = -ux * sg, F = u => [A[0] + ux * u + nx * 34, A[1] + uy * u + ny * 34 + (u - L / 2) ** 2 / 420];
         const fb = []; for (let u = -90; u <= L + 80; u += 10) fb.push(F(u)); line(fb, '#c89a62', 13); line(fb, '#f0d8b0', 10);
         for (const k of [4, 8.5, 13, 20, 25]) { const q = o[Math.round(k)], y = q[1] + 4; fil(q, k < 14 ? F((q[0] - A[0]) * ux + (q[1] - A[1]) * uy) : [side(sg, y) - sg * 6, y]) }

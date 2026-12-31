@@ -41,6 +41,15 @@ function arrow(x, y, x2, y2, c, w) {
   const L = Math.hypot(x2 - x, y2 - y); if (L < 4) return; g.save(); g.translate(x, y); g.rotate(Math.atan2(y2 - y, x2 - x)); const h = Math.min(L, w * 2.2), q = [[0, -w / 2], [L - h, -w / 2], [L - h, -w * 1.25], [L, 0], [L - h, w * 1.25], [L - h, w / 2], [0, w / 2]];
   g.lineJoin = 'round'; poly(q, c, '#fff', w * .22); g.fillStyle = c; g.fill(); g.restore()
 }
+// 4つの点で決まる曲線の、u(0〜1)の所
+const cub = (P, u) => { const v = 1 - u, k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u]; return [0, 1].map(n => k[0] * P[0][n] + k[1] * P[1][n] + k[2] * P[2][n] + k[3] * P[3][n]) };
+// 細く長い、曲がった矢印。根もとほど細い。fade = 根もとほど薄く、ふちどりなし
+function curved(P, col, w, fade) {
+  const L = [], R = [], c = P[3], N = 60, h = w * 1.9; let U = 1; while (U > .5 && Math.hypot(c[0] - cub(P, U)[0], c[1] - cub(P, U)[1]) < w * 4) U -= .01;
+  const e = cub(P, U), dx = c[0] - e[0], dy = c[1] - e[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n;
+  for (let i = 0; i <= N; i++) { const u = i / N * U, p = cub(P, u), q = cub(P, u + .005), m = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, k = w * lerp(.18, .5, i / N), X = -(q[1] - p[1]) / m * k, Y = (q[0] - p[0]) / m * k; L.push([p[0] + X, p[1] + Y]); R.push([p[0] - X, p[1] - Y]) }
+  const s = [...L, [e[0] + nx * h, e[1] + ny * h], c, [e[0] - nx * h, e[1] - ny * h], ...R.reverse()]; g.lineJoin = 'round'; if (fade) { const G = g.createLinearGradient(...P[0], ...c); G.addColorStop(0, col + '55'); G.addColorStop(1, col + 'dd'); poly(s, G) } else { poly(s, col, '#fff', Math.min(3, w * .5)); g.fillStyle = col; g.fill() }
+}
 // 丸い虫眼鏡: 中を描いてから、ふちと柄をのせる
 function lens(x, y, r, src, draw) {
   if (src) { const a = Math.atan2(y - src[1], x - src[0]), D = Math.hypot(x - src[0], y - src[1]), b = Math.acos(clamp((r - src[2]) / D, -1, 1)); g.setLineDash([10, 8]); for (const s of [-1, 1]) { const q = a + Math.PI - s * b; line([[src[0] + src[2] * Math.cos(q), src[1] + src[2] * Math.sin(q)], [x + r * Math.cos(q), y + r * Math.sin(q)]], '#46507a', 2) } g.setLineDash([]) }
@@ -49,8 +58,8 @@ function lens(x, y, r, src, draw) {
   ell(x, y, r, r, null, '#2b3b66', 12); ell(x, y, r, r, null, '#b9c8e4', 5); if (src) ell(src[0], src[1], src[2], src[2], null, '#162448', 4)
 }
 // 動画と同じ絵(12コマ)。u = 0〜1 の途中は、となりのコマを重ねる
-const FR = { m: [], s: [], l: [], p: [], q: [] };
-for (const k of 'mslpq') for (let i = 0; i < 12; i++) { const im = new Image(); im.src = `f/${k}${i}.webp`; FR[k].push(im) }
-function frame(k, u, ...r) { const v = clamp(u) * 11, i = Math.floor(v), f = v - i, A = FR[k][i], B = FR[k][Math.min(11, i + 1)]; if (A.complete && A.naturalWidth) g.drawImage(A, ...r); if (f > .04 && B.complete && B.naturalWidth) { g.globalAlpha = f; g.drawImage(B, ...r); g.globalAlpha = 1 } }
+const FR = { m: [], s: [], l: [], p: [], q: [], k: [] };
+for (const k of 'mslpqk') for (let i = 0; i < 12; i++) { const im = new Image(); im.src = `f/${k}${i}.webp`; FR[k].push(im) }
+function frame(k, u, ...r) { const al = g.globalAlpha, v = clamp(u) * 11, i = Math.floor(v), f = v - i, A = FR[k][i], B = FR[k][Math.min(11, i + 1)]; if (A.complete && A.naturalWidth) g.drawImage(A, ...r); if (f > .04 && B.complete && B.naturalWidth) { g.globalAlpha = al * f; g.drawImage(B, ...r); g.globalAlpha = al } }
 const SCENES = {};
 let TALL = false;                                 // 縦長の画面(スマホ)なら true。各画面の並べ方を変える

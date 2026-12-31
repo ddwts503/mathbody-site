@@ -27,7 +27,7 @@
     const e0 = S.e, d0 = S.d, sp = S.sp = S.on && S.fast && SCENES[S.tab].fast ? 6.25 : 1;   // 早送りの間は、筋肉を約0.8秒に1回(本人の指定。流れは scene2.js で別に決める)
     if (S.on) S.pm = (S.pm + dt * sp) % 5; if (S.skin && S.mans === null) S.ps = (S.ps + dt) % 10;
     const te = S.on ? cyc(S.pm) : S.man !== null ? S.man : 0, td = S.skin ? S.mans !== null ? S.mans : cyc(S.ps % 5) * (S.ps < 5 ? 1 : -1) : 0;
-    S.e = ease(S.e, te, dt * sp, 1.8); S.d = ease(S.d, td, dt, 1.8); S.p = ease(S.p, S.skin && S.push ? 1 : 0, dt, 2.2); S.de = lerp(S.de, (S.e - e0) / dt / sp, .3); S.dd = lerp(S.dd, (S.d - d0) / dt, .3);
+    S.e = ease(S.e, te, dt * sp, 1.8); S.d = ease(S.d, td, dt, 1.8); S.p = ease(S.p, S.skin && S.push ? 1 : S.push && Math.abs(S.d) > .03 ? S.p : 0, dt, 2.2); S.de = lerp(S.de, (S.e - e0) / dt / sp, .3); S.dd = lerp(S.dd, (S.d - d0) / dt, .3);
     S.act = lerp(S.act, clamp(Math.max(S.on ? .75 : 0, Math.abs(S.de) * 1.6)), 1 - Math.exp(-dt * 3));
     if (S.man === null && S.mans === null) $('rng').value = 100 * (S.skin ? Math.abs(S.d) : S.e); SCENES[S.tab].step(dt, S)
   }

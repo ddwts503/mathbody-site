@@ -27,6 +27,7 @@ window.EN = true; window.FONT_EN = '"Helvetica Neue",Helvetica,Arial,sans-serif'
     '皮膚': 'Skin', '水': 'Water', '白血球': () => TALL ? 'White cell' : 'White blood cell', 'タンパク質': 'Protein', '老廃物': 'Waste',
     '弁が開き、先へ送る': 'Valve opens: flows on', '弁が閉じ、もどらない': 'Valve closes: no backflow', 'ミルキングアクション': 'Milking action',
     '毛細リンパ管の中': 'Inside lymphatic capillary', '係留フィラメント': 'Anchoring filament', 'コラーゲン線維': 'Collagen fiber', '圧力で閉じたまま': 'Pressed shut', '弁がない': 'No valves', '蓋が開く': 'Flap opens',
+    '弱い垂直応力': () => TALL ? 'Weak normal' : 'Weak normal stress', '弱いずり応力': () => TALL ? 'Weak shear' : 'Weak shear stress',
     // スイッチ、動画、ダウンロード
     '動画解説': 'Video Guides', '© 佐藤青児': '© Seiji Sato', '早送りを止める': 'Stop fast forward', '筋肉を止める': 'Stop muscle', '筋肉を動かす': 'Move muscle', '押すのを止める': 'Stop pressing', 'すこし押してずらす': 'Press lightly and shift', '皮膚を止める': 'Stop skin', '皮膚をずらす': 'Shift the skin',
     'もとの位置': 'Rest', 'ゆるむ': 'Relax', 'ずらす': 'Shift', '縮む': 'Contract'
