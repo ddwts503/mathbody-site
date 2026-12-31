@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="description" content="A 3D body in which the pectoralis major, rib cage, belly, bust and back move together. Move the slider to see how Waist-Down and stiff shoulders work in the Sato Method.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Waist-Down">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<title>Sato Method: Waist-Down and Stiff Shoulders</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf7f1">
+<style>
+:root{color-scheme:light;--bg:#faf7f1;--ink:#2b2d36;--sub:#5f616b;--line:#dcd5c7;--soft:#f0ebdf;--teal:#0e6e7a;--red:#b83f39}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Helvetica Neue",Helvetica,Arial,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;-webkit-tap-highlight-color:transparent}
+header{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 6px}
+h1{margin:0;font-size:18px;font-weight:700;line-height:1.3}h1 span{color:var(--teal)}
+main{display:grid;grid-template:minmax(0,43%) minmax(0,1fr)/minmax(0,1fr);min-height:0}
+#stage{position:relative;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vid{display:none;width:100%;height:100%;background:var(--bg);object-fit:contain}
+body[data-tab=movie] #cv{display:none}body[data-tab=movie] #vid{display:block}
+body[data-tab=movie] main{grid-template-rows:auto minmax(0,1fr)}body[data-tab=movie] #stage{aspect-ratio:16/9;max-height:60vh;width:100%}
+body[data-tab=ask] main{grid-template-rows:minmax(0,34%) minmax(0,1fr)}
+#panel{overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px;border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--soft);border:0;border-radius:8px;min-height:46px;padding:8px 12px;line-height:1.35;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(.96)}button:active{filter:brightness(.9)}
+button[aria-pressed=true],button.main{background:var(--teal);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+nav button{background:none;border-radius:0;color:var(--sub);min-height:54px}nav button[aria-selected=true]{color:var(--teal);box-shadow:inset 0 3px var(--teal)}
+h2{font-size:19px;line-height:1.4;margin:16px 0 4px;text-wrap:balance}h3{font-size:16px;margin:0;color:var(--teal);line-height:1.5}p{margin:2px 0 0}
+#story section{padding:12px 0;border-bottom:1px solid var(--line)}
+.link{background:none;color:var(--red);padding:0;min-height:44px;text-align:left;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}
+#chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#chs button{padding:6px 2px}#chs span{display:block;font-size:14px}
+#say{margin:12px 0 0;font-weight:700;min-height:1.65em}
+.sl{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}#lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--teal);touch-action:pan-y;display:block}
+#ctl{display:flex;gap:6px;flex-wrap:wrap}#views{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}#views button{padding:6px 0;font-size:14px}.sz{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-top:6px}.sz output{font-weight:700;font-variant-numeric:tabular-nums}.sz input{grid-column:1/3}#reset{margin-top:4px;font-size:14px}
+#gl,#hint{display:none}#cut{display:none;position:absolute;right:0;top:0;width:40%;height:100%}body[data-tab=move] #cut{display:block}#gl{position:absolute;left:0;top:0;width:60%;height:100%;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}body[data-tab=move] #gl,body[data-tab=move] #hint{display:block}body[data-tab=move] #cv{display:none}#hint{position:absolute;left:16px;bottom:8px;margin:0;font-size:13px;color:var(--sub);pointer-events:none}#glerr{position:absolute;inset:40% 16px auto;text-align:center}body:not([data-tab=move]) #glerr{display:none}body[data-tab=move] main{grid-template-rows:minmax(0,50%) minmax(0,1fr)}
+#rows{margin-top:14px;display:grid;gap:10px;font-variant-numeric:tabular-nums}.row{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:15px;align-items:baseline}.row i{grid-column:1/3;height:14px;border-radius:4px;background:#ebe5d8;position:relative;display:block}.row u{display:block;height:100%;border-radius:4px}.row i::after{content:"";position:absolute;left:68%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+#ext{font-weight:700;margin-top:12px;font-size:15px}small{display:block;font-size:13px;line-height:1.6;color:var(--sub);margin-top:10px}
+#vlist{display:grid;gap:8px}#vlist button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;min-height:54px}#vlist span{font-variant-numeric:tabular-nums;font-weight:500}#vlist button[aria-current=true]{background:var(--teal);color:#fff}
+#qs{display:grid;gap:8px;margin-top:14px}#qs button{text-align:left}#ans{padding-bottom:16px;border-bottom:1px solid var(--line)}#ans h2{margin-top:0}
+@media(min-width:820px),(orientation:landscape) and (max-height:520px){main,body[data-tab=move] main,body[data-tab=movie] main,body[data-tab=ask] main{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(300px,400px)}#panel{border-top:0;border-left:1px solid var(--line);padding:16px 20px 24px}body[data-tab=movie] #stage{aspect-ratio:auto;max-height:none}header{padding-left:24px}h1{font-size:20px}}
+@media(orientation:landscape) and (max-height:520px){header{display:none}nav button{min-height:44px}}
+</style><style>#bDl{flex:none;font-size:15px;font-weight:700;min-height:44px;padding:6px 18px;border:0;border-radius:10px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}#bDl{background:#0e6e7a;color:#fff}
+@media(max-width:760px),(max-height:480px){#bDl{display:none}}
+#dl{border:0;border-radius:16px;padding:24px;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#1d2433;text-align:left}#dl::backdrop{background:rgba(10,20,30,.55)}
+#dl h2{display:block;font-size:22px;margin:0 0 4px;color:#1d2433}#dl h3{font-size:18px;margin:0 0 8px;color:#1d2433}#dl p{margin:0}
+#dl .dl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin:20px 0 12px}#dl .dl2 button{width:100%;min-height:50px;background:#0e6e7a;color:#fff}#dl ol{margin:12px 0 0;padding-left:1.4em;font-size:14px;line-height:1.6}
+#dl #dlNote{min-height:1.6em;font-weight:700}#dl #dlX{display:block;margin-left:auto;background:#e9edf2;color:#1d2433;padding:6px 18px}
+</style></head><body data-tab="move">
+<header><h1><span>Sato Method</span> Waist-Down and Stiff Shoulders</h1><a id="lang" lang="ja" hreflang="ja" href="../" style="margin-left:auto;color:var(--teal);font-size:15px;font-weight:700;padding:10px 0;white-space:nowrap">日本語</a><script>if(location.protocol==="file:")document.getElementById("lang").remove()</script><button id="bDl">Download the app</button></header>
+<main>
+<div id="stage"><canvas id="cv" role="img" aria-label="Schematic of the body"></canvas><canvas id="gl" tabindex="0" role="img" aria-label="3D body. Drag to rotate"></canvas><canvas id="cut" role="img" aria-label="Cross-sections at the bust, waist and lower belly. Front is up"></canvas><p id="hint">Drag to rotate</p><p id="glerr" hidden>3D cannot be shown on this device</p><video id="vid" controls playsinline preload="metadata" poster="poster.jpg?e1" src="matome.mp4?e1"></video></div>
+<div id="panel">
+<div id="t_how" role="tabpanel" aria-labelledby="n_how" hidden><div id="chs"></div><div id="story"></div><small>Schematic based on the Sato Method.</small></div>
+<div id="t_movie" role="tabpanel" aria-labelledby="n_movie" hidden><p id="verr" hidden>The video could not be loaded. Please reload the page.</p><div id="vlist"></div><small>6 min 12 s in total. Press a chapter to start from there.</small></div>
+<div id="t_move" role="tabpanel" aria-labelledby="n_move">
+<p id="say"></p><input id="rng" type="range" min="0" max="100" step="any" value="0" aria-label="Body shape"><div class="sl"><span>Pectoralis contracted:<br>flattened</span><span style="text-align:right">Pectoralis relaxed:<br>cylinder</span></div>
+<div class="two" style="margin-top:10px"><button id="go" class="main"></button><button id="inside" class="main">See inside</button></div>
+<div id="views"><button data-v="front">Front</button><button data-v="half">Angle</button><button data-v="side">Side</button><button data-v="back">Back</button><button data-v="top">Top</button></div>
+<div id="rows"></div><p id="ext"></p><small>Vertical line: starting state</small>
+<h2>Change the size</h2>
+<div class="sz"><label for="cc">Rib cage perimeter (without bust)</label><output id="occ" for="cc"></output><input id="cc" type="range" min="70" max="120" value="90"></div>
+<div class="sz"><label for="cw">Starting waist</label><output id="ocw" for="cw"></output><input id="cw" type="range" min="55" max="110" value="80"></div>
+<div class="sz"><label for="cb">Starting lower belly (widest point)</label><output id="ocb" for="cb"></output><input id="cb" type="range" min="65" max="140"></div>
+<button id="reset">Reset sizes</button>
+<small>Calculated examples from the paper’s formulas and other sources (aspect ratio 1.6 → 1.1, constant total volume of chest and abdomen), and a schematic based on the Sato Method. Not measured data. The movements of the lungs, heart and bust are illustrative.</small></div>
+<div id="t_ask" role="tabpanel" aria-labelledby="n_ask" hidden><div id="ans" hidden aria-live="polite"></div><div id="qs"></div></div>
+</div></main>
+<nav role="tablist" aria-label="Views"><button id="n_move" role="tab">Move</button><button id="n_how" role="tab">How it works</button><button id="n_movie" role="tab">Video</button><button id="n_ask" role="tab">Questions</button></nav>
+<script src="draw.js?e1"></script><script src="body3d.js?e1"></script><script src="app.js?e1"></script>
+<script src="dl.js?e1"></script>
+</body></html>
