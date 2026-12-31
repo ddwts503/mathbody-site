@@ -55,7 +55,7 @@
       if (!TALL && P > .02) { g.fillStyle = '#fff'; g.fillRect(ox - 4, Y - z * .8, 545, z * 1.6) }
       for (const [n, s] of [['d', '水'], ['w', '白血球'], ['p', 'タンパク質'], ['g', '老廃物']]) {
         const W = 66 + g.measureText(s).width; if (!TALL && X > ox && X + W > ox + 720) { X = ox; Y += z * 1.6 }
-        if (TALL && P > .5) { X = n === 'd' || n === 'w' ? 545 : 730; Y = n === 'd' || n === 'p' ? 50 : 122 } bit(n, X + 14, Y, n === 'w' ? 13 : 16, 1, 1, 1); g.font = `600 ${z}px ${FONT}`; g.fillStyle = '#162448'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, X + 38, Y + 1); if (TALL) Y += 72; else X += W
+        if (TALL && P > .5) { X = n === 'd' || n === 'w' ? 545 : window.EN ? 800 : 730; Y = n === 'd' || n === 'p' ? 50 : 122 } bit(n, X + 14, Y, n === 'w' ? 13 : 16, 1, 1, 1); g.font = `600 ${z}px ${FONT}`; g.fillStyle = '#162448'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, X + 38, Y + 1); if (TALL) Y += 72; else X += W
       }
       lens(TALL ? 500 : LX, TALL ? 938 : LY, R, [tx, ty, 22], () => this.inside(t, S))
     },
@@ -100,10 +100,10 @@
         for (const sg of [-1, 1]) for (const s of [185, 500]) { const a = wall(s, sg, 128 - n), b = wall(s, sg, 44 - n); arrow(a[0], a[1], b[0], b[1], '#6440b4', 20) }
         g.globalAlpha = 1
       }
-      const [lx, ly] = pt(300, 0); tag(lx, 90, '毛細リンパ管の中', '#0e7832', { z: 22, al: 'c' }); const [ax, ay] = wall(255, -1, 34); line([[ax, ay], [-235, ay + 12]], '#6a3a9c', 2.5); tag(-425, ay + 14, '係留フィラメント', '#6a3a9c', { z: 20 }); tag(SC < .5 ? 335 : 180, -330, 'コラーゲン線維', '#8a5a1e', { z: 20, al: SC < .5 ? 'r' : 'l' });
-      const [ex, ey] = wall(J[1][1] + 70, 1, 12); line([[ex, ey], [235, ey + 44]], '#0e5c2c', 2.5); tag(212, ey + 52, '内皮細胞', '#0e5c2c', { z: 20 });
-      if (P > .4) { const [x, y] = wall(TALL ? 325 : J[1][0] - 60, 1, 60); tag(x + (TALL ? -12 : 36), y - (TALL ? 6 : 50), '圧力で閉じたまま', '#fff', { z: 22, bg: '#c41422', bd: '#fff' }); tag(pt(710, 0)[0], 392, '弁がない', '#fff', { z: 22, bg: '#46526e', bd: '#fff', al: 'c' }) }
-      if (G > .4) { const [x, y] = wall(J[1][0] - 40, 1, 60); tag(x + 26, y - 6, '蓋が開く', '#fff', { z: 22, bg: '#0e7832', bd: '#fff' }) }
+      const [lx, ly] = pt(300, 0); tag(lx, 90, '毛細リンパ管の中', '#0e7832', { z: 22, al: 'c' }); const [ax, ay] = wall(255, -1, 34); line([[ax, ay], [-235, ay + 12]], '#6a3a9c', 2.5); tag(-425, ay + 14, '係留フィラメント', '#6a3a9c', { z: 20 }); tag(SC < .5 ? 335 : 180, -330, 'コラーゲン線維', '#8a5a1e', { z: 20, R, al: SC < .5 ? 'r' : 'l' });
+      const [ex, ey] = wall(J[1][1] + 70, 1, 12); line([[ex, ey], [235, ey + 44]], '#0e5c2c', 2.5); tag(212, ey + 52, '内皮細胞', '#0e5c2c', { z: 20, R });
+      if (P > .4) { const [x, y] = wall(TALL ? 325 : J[1][0] - 60, 1, 60); tag(x + (TALL ? -12 : 36), y - (TALL ? 6 : 50), '圧力で閉じたまま', '#fff', { z: 22, R, bg: '#c41422', bd: '#fff' }); tag(pt(710, 0)[0], 392, '弁がない', '#fff', { z: 22, bg: '#46526e', bd: '#fff', al: 'c' }) }
+      if (G > .4) { const [x, y] = wall(J[1][0] - 40, 1, 60); tag(x + 26, y - 6, '蓋が開く', '#fff', { z: 22, R, bg: '#0e7832', bd: '#fff' }) }
     },
     // カシの葉のような輪郭でかみ合う細胞。ふちは点々のボタンで留まり、その間が開く
     leaves() {

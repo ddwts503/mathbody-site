@@ -1,17 +1,17 @@
 // 画面の切りかえ、スイッチ、時間
 {
   const $ = i => document.getElementById(i), cv = $('cv'), ctx = cv.getContext('2d'), V = $('vid');
-  const MOV = [['overview', '筋肉から皮膚のリンパ管へ', '5:40', 'onXB9kk-I38'], ['capillary', '毛細血管と水の出入り', '3:53', 'SJ3rhzTd3Vs'], ['starling', 'スターリング学説からさとう式へ', '6:46', '4SLfB15AxM0']];
+  const TR = window.TR || (s => s), MOV = window.EN ? [['en_overview', 'From Muscle to the Skin Lymphatics', '5:40'], ['en_capillary', 'Capillaries and Water Exchange', '3:44'], ['en_starling', 'From the Starling Principle to the Sato Method', '6:33']] : [['overview', '筋肉から皮膚のリンパ管へ', '5:40', 'onXB9kk-I38'], ['capillary', '毛細血管と水の出入り', '3:53', 'SJ3rhzTd3Vs'], ['starling', 'スターリング学説からさとう式へ', '6:46', '4SLfB15AxM0']];
   // e 筋肉の縮み、d 皮膚のずれ、de・dd その速さ、act 動いている度合い
   const S = window.S = { tab: 1, on: true, skin: false, push: false, p: 0, fast: false, ft: 9, e: 0, d: 0, de: 0, dd: 0, act: 0, pm: .3, ps: .3, man: null, mans: null };
   const cyc = t => seg(t, .5, 1.6) * (1 - seg(t, 3.0, 4.2));     // 5秒で1回
   let last = 0, T = 0, said = '';
   const show = () => {
     const c = SCENES[S.tab], m = S.tab === 4; document.body.dataset.tab = S.tab; $('mov').hidden = !m; cv.hidden = m; $('bar').hidden = m; $('copy').hidden = m;
-    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', +b.dataset.t === S.tab)); $('ttl').innerHTML = m ? '動画解説' : c.title.replace('（仮説）', '<span>（仮説）</span>'); said = ''; $('say').textContent = m ? '© 佐藤青児' : '';
+    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', +b.dataset.t === S.tab)); $('ttl').innerHTML = m ? TR('動画解説') : TR(c.title).replace('（仮説）', '<span>（仮説）</span>'); said = ''; $('say').textContent = m ? TR('© 佐藤青児') : '';
     if (!m) { V.pause(); $('bSkin').hidden = $('bPush').hidden = !c.skin; $('bFast').hidden = !c.fast; if (!c.skin) { S.skin = S.push = false; S.p = 0; S.mans = null } sync() }
   };
-  const sync = () => { $('bMus').setAttribute('aria-pressed', S.on); const sk = S.skin && !S.push, pu = S.skin && S.push; $('bSkin').setAttribute('aria-pressed', sk); $('bPush').setAttribute('aria-pressed', pu); $('bFast').setAttribute('aria-pressed', S.fast); $('bFast').textContent = S.fast ? '早送りを止める' : '早送り'; $('bMus').textContent = S.on ? '筋肉を止める' : '筋肉を動かす'; $('bPush').textContent = pu ? '押すのを止める' : 'すこし押してずらす'; $('bSkin').textContent = sk ? '皮膚を止める' : '皮膚をずらす'; const s = S.skin && !S.on; $('hl').textContent = s ? 'もとの位置' : 'ゆるむ'; $('hr').textContent = s ? 'ずらす' : '縮む' };
+  const sync = () => { $('bMus').setAttribute('aria-pressed', S.on); const sk = S.skin && !S.push, pu = S.skin && S.push; $('bSkin').setAttribute('aria-pressed', sk); $('bPush').setAttribute('aria-pressed', pu); $('bFast').setAttribute('aria-pressed', S.fast); $('bFast').textContent = S.fast ? TR('早送りを止める') : window.EN ? 'Fast forward' : '早送り'; $('bMus').textContent = TR(S.on ? '筋肉を止める' : '筋肉を動かす'); $('bPush').textContent = TR(pu ? '押すのを止める' : 'すこし押してずらす'); $('bSkin').textContent = TR(sk ? '皮膚を止める' : '皮膚をずらす'); const s = S.skin && !S.on; $('hl').textContent = TR(s ? 'もとの位置' : 'ゆるむ'); $('hr').textContent = TR(s ? 'ずらす' : '縮む') };
   window.go = n => { S.tab = n; show() };
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(+b.dataset.t));
   $('bMus').onclick = () => { S.on = !S.on; S.man = null; if (S.on) { S.pm = .4; if (S.tab === 3) S.skin = false } S.mans = null; sync() };
@@ -34,13 +34,13 @@
   function render() {
     const c = SCENES[S.tab], dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
     const [k, x, y] = fit(c); SC = k; g = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k * dpr, 0, 0, k * dpr, x * dpr, y * dpr); c.draw(T, S);
-    const s = c.say(S.e, S.de, S); if (s !== said) $('say').textContent = said = s
+    const s = c.say(S.e, S.de, S); if (s !== said) $('say').textContent = TR(said = s)
   }
   window.tick = dt => { T += dt; advance(dt); };
   window.paint = render;
   function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (S.tab < 4) { T += dt; advance(dt); render() } requestAnimationFrame(loop) }
   const play = (n, go_) => { const m = MOV[n]; V.src = m[0] + '.mp4'; V.poster = m[0] + '.jpg'; [...$('list').querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-current', i === n)); if (go_) V.play().catch(() => { }) };
-  $('list').innerHTML = MOV.map(m => `<div><button><img src="${m[0]}.jpg" alt=""><span>${m[1]}(${m[2]})</span></button><a href="https://youtu.be/${m[3]}" target="_blank" rel="noopener">YouTube で見る</a></div>`).join('');
+  $('list').innerHTML = MOV.map(m => `<div><button><img src="${m[0]}.jpg" alt=""><span>${m[1]}${window.EN ? ' ' : ''}(${m[2]})</span></button>${m[3] ? `<a href="https://youtu.be/${m[3]}" target="_blank" rel="noopener">YouTube で見る</a>` : ''}</div>`).join('');
   $('list').querySelectorAll('button').forEach((b, i) => b.onclick = () => play(i, true)); play(0);
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) S.on = false;
   show(); requestAnimationFrame(loop);

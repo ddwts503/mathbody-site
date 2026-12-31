@@ -1,6 +1,6 @@
 // Mac用とWindows用のアプリのダウンロード。ページと同じファイルに、起動部分を足して zip にまとめる
 {
-  const $ = i => document.getElementById(i), HOME = 'https://mathbody.or.jp/lymph/', B = $('bDl'), D = $('dl');
+  const $ = i => document.getElementById(i), EN = window.EN, HOME = 'https://mathbody.or.jp/lymph/' + (EN ? 'en.html' : ''), B = $('bDl'), D = $('dl');
   const local = location.protocol === 'file:', site = /(^|\.)mathbody\.or\.jp$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
   const CT = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n });
   const crc = b => { let c = -1; for (let i = 0; i < b.length; i++) c = CT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0 };
@@ -21,19 +21,20 @@
   async function get(os, btn) {
     if (busy) return; busy = true; const note = $('dlNote'), label = btn.textContent; let pc = -1; note.textContent = '';
     try {
-      const L = await (await fetch('shell/list.json?' + Date.now())).json(), A = L[os], total = A.files.reduce((s, f) => s + f.size, 0), done = []; let got = 0;
-      const step = n => { got += n; const p = Math.floor(100 * got / total); if (p !== pc) { pc = p; btn.textContent = `準備中 ${p}%` } };
+      const L = await (await fetch(`shell/list${EN ? '_en' : ''}.json?` + Date.now())).json(), A = L[os], total = A.files.reduce((s, f) => s + f.size, 0), done = []; let got = 0;
+      const step = n => { got += n; const p = Math.floor(100 * got / total); if (p !== pc) { pc = p; btn.textContent = `${EN ? 'Preparing' : '準備中'} ${p}%` } };
       for (const f of A.files) {
         const r = await fetch(`${f.src}?v=${f.crc}`); if (!r.ok) throw Error(f.src); const data = new Uint8Array(f.size), rd = r.body.getReader(); let o = 0;
         for (; ;) { const { done: end, value } = await rd.read(); if (end) break; if (o + value.length > f.size) throw Error(f.src); data.set(value, o); o += value.length; step(value.length) }
         if (o !== f.size || crc(data) !== f.crc) throw Error(f.src); done.push({ name: f.name, data, crc: f.crc, mode: f.mode })
       }
       const u = URL.createObjectURL(zip(done)), a = document.createElement('a'); a.href = u; a.download = A.zip; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-      note.textContent = `「${A.zip}」をダウンロードしました。`
-    } catch (e) { console.error(e); note.textContent = 'うまくダウンロードできませんでした。もう一度押してください。' }
+      note.textContent = EN ? `Downloaded “${A.zip}”.` : `「${A.zip}」をダウンロードしました。`
+    } catch (e) { console.error(e); note.textContent = EN ? 'The download did not finish. Please press the button again.' : 'うまくダウンロードできませんでした。もう一度押してください。' }
     btn.textContent = label; busy = false
   }
   // アプリの中では出さない。携帯では使えないので出さない(index.html)。ほかの場所のページからは、ホームページへ案内する
+  if (local || !site) $('lng').remove();   // 言語の切りかえは、ホームページだけ
   if (local) B.remove(); else if (!site) { const a = document.createElement('a'); a.id = 'bDl'; a.href = HOME + '#download'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = B.textContent; B.replaceWith(a) }
   else {
     B.onclick = () => D.showModal(); $('dlX').onclick = () => D.close(); D.onclick = e => { if (e.target === D) D.close() };

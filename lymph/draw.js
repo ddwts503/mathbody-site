@@ -4,7 +4,7 @@ const seg = (v, a, b) => { const u = clamp((v - a) / (b - a)); return u * u * (3
 const rnd = (a, b) => a + Math.random() * (b - a), pick = s => s[Math.floor(Math.random() * s.length)];
 function seeded(n) { return () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296 } }
 let g, SC = 1;                                    // いま描く先と、1ドットの倍率
-const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+const FONT = window.FONT_EN || '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
 
 const poly = (p, fill, line, w = 1) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); if (fill) { g.fillStyle = fill; g.fill() } if (line) { g.strokeStyle = line; g.lineWidth = w; g.stroke() } };
 const line = (p, c, w) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.strokeStyle = c; g.lineWidth = w; g.stroke() };
@@ -32,7 +32,8 @@ function bit(k, x, y, r, i, a, t, ang = 0, had = 0) { k === 'w' ? pac(x, y, r * 
 // 名札。小さい画面でも 12px より小さくしない
 const fs = px => Math.max(px, 12 / SC);
 function tag(x, y, s, c = '#162448', o = {}) {
-  const z = fs(o.z || 24), al = o.al || 'l'; g.font = `700 ${z}px ${FONT}`; const w = g.measureText(s).width + z * .8, h = z * 1.5, x0 = al === 'l' ? x : al === 'c' ? x - w / 2 : x - w;
+  const z = fs(o.z || 24), al = o.al || 'l'; g.font = `700 ${z}px ${FONT}`; const w = g.measureText(s).width + z * .8, h = z * 1.5; let x0 = al === 'l' ? x : al === 'c' ? x - w / 2 : x - w;
+  if (o.R) x0 = Math.min(x0, Math.sqrt(Math.max(0, o.R ** 2 - (Math.abs(y) + h / 2) ** 2)) - w - 12);   // 丸い虫眼鏡(半径 R)の右からはみ出さない
   g.beginPath(); g.roundRect(x0, y - h / 2, w, h, z * .32); g.fillStyle = o.bg || 'rgba(255,255,255,.94)'; g.fill(); g.strokeStyle = o.bd || c + '66'; g.lineWidth = Math.max(1.5, 1 / SC); g.stroke();
   g.fillStyle = o.fg || c; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, x0 + z * .4, y + z * .04); return w
 }
