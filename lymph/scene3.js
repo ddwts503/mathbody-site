@@ -47,36 +47,35 @@
     },
     draw(t, S) {
       // 左: 全体のどこを見ているか
-      const q = TALL ? .74 : 1, ox = TALL ? 20 : 30, oy = TALL ? 16 : lerp(170, 20, P), w = 690 * q, h = 560 * q; g.save(); g.beginPath(); g.rect(ox, oy, w, h); g.clip();
+      const q = TALL ? 1.15 : 1.4, ox = 20, oy = TALL ? 10 : 70, w = 690 * q, h = 560 * q; g.save(); g.beginPath(); g.rect(ox, oy, w, h); g.clip();
       const sd = Math.abs(S.d), V = [330, 0, 690, 560, ox, oy, w, h];
       if (P > .01 && sd < .03) frame('k', P, ...V);                // 押していくところ(皮膚が表皮の厚みの約1/3へこむ)
       else if (sd > .002 || S.skin) { if (P < .99) frame(S.d < 0 ? 'l' : 's', sd, ...V); if (P > .01) { g.globalAlpha = P; frame(S.d < 0 ? 'q' : 'p', sd, ...V); g.globalAlpha = 1 } } else { g.fillStyle = '#fff'; g.fillRect(ox, oy, w, h); frame('m', S.e, 540, 0, 1129, 816, ox, oy + 61 * q, w, 499 * q) }
       g.restore(); g.strokeStyle = '#9aa3bb'; g.lineWidth = 2; g.strokeRect(ox, oy, w, h);
       const f = S.d < 0 ? -1 : 1, tx = ox + (174 + S.d * 38) * q, ty = oy + (166 + 11 * P) * q;
-      tag(ox + 10, oy + 112 * q, '皮膚', '#96466a', { z: 24 }); tag(ox + 10, oy + 526 * q, '筋肉', '#961e28', { z: 24 }); tag(ox + 10, oy + 430 * q, 'ファシア空間', '#a66428', { z: 24 });
-      const go = seg(G, .3, .8); if (go > .01 && S.skin && !S.push) {      // 全体図: 毛細リンパ管の先へ流れ込む、細く長い曲線の矢印
+      tag(ox + 10, oy + 112 * q, '皮膚', '#96466a', { z: 24 }); tag(ox + 10, oy + 526 * q, '筋肉', '#961e28', { z: 24 }); const sm = !TALL && SC < .4; tag(ox + (TALL ? lerp(10, 455, P) : sm ? lerp(10, 580, P) : 10), oy + (TALL ? lerp(430, 398, P) : sm ? lerp(430, 405, P) : 430) * q, 'ファシア空間', '#a66428', { z: 24 });
+      const go = seg(G, .3, .8) * (1 - seg(P, 0, .3)); if (go > .01) {      // 全体図: 毛細リンパ管の先へ流れ込む、細く長い曲線の矢印
         g.save(); g.beginPath(); g.rect(ox, oy, w, h); g.clip(); const at = P => P.map(([a, b]) => [ox + (a + S.d * 38) * q, oy + b * q]);
         for (const [P, ph, v] of RAIN) { const u = (t * v + ph) % 1, [x, y] = cub(at(P), u * u * .35 + u * .65); spr('d', x, y, 6.5 * q, go * seg(u, 0, .12) * (1 - seg(u, .9, 1))) }
         g.globalAlpha = go; for (const P of TURN) curved(at(P), '#125cd6', 4 * q); g.restore()
       }
       if (P > .05) {                                 // 弱い垂直応力(下向き)と弱いずり応力(皮膚にそった横向き)
         const X = ox + (187 + S.d * 38) * q, a = seg(P, .05, .6), rx = ox + 680 * q; g.globalAlpha = a; arrow(X, oy + 42 * q, X, oy + (62 + 36 * P) * q, '#6440b4', 9 * q);
-        tag(rx, oy + 24 * q, '弱い垂直応力', '#6440b4', { z: 22, al: 'r' }); tag(rx, oy + (TALL ? 88 : 64) * q, '弱いずり応力', '#0e7832', { z: 22, al: 'r' });
+        tag(rx, oy + 24 * q, '弱い垂直応力', '#6440b4', { z: 22, al: 'r' }); tag(rx, oy + (TALL ? 70 : Math.max(58, 24 + fs(22) * 1.66 / q)) * q, '弱いずり応力', '#0e7832', { z: 22, al: 'r' });
         if (sd > .03) { const n = (16 + 24 * sd) * f; g.globalAlpha = a * seg(sd, .03, .3); arrow(X - n * q, oy + 124 * q, X + n * q, oy + 124 * q, '#0e7832', 9 * q) } g.globalAlpha = 1
-      } else if (sd > .03) arrow(ox + 480 * q, oy + 34 * q, ox + (480 + f * (30 + 90 * Math.abs(S.d))) * q, oy + 30 * q, '#0e7832', 24);
+      } else if (sd > .03) arrow(ox + 480 * q, oy + 34 * q, ox + (480 + f * (30 + 90 * Math.abs(S.d))) * q, oy + 30 * q, '#0e7832', 24 * q);
       if (P > .86) this.milk(t, ox + 345 * q, oy + 354 * q, 26 * q);
       // 粒の名前。縦長の画面では右に縦へ並べ、入りきらない時は折り返す
-      const z = fs(23); let X = TALL ? 600 : ox, Y = TALL ? 70 : oy + 610; g.font = `600 ${z}px ${FONT}`;
-      if (!TALL && P > .02) { g.fillStyle = '#fff'; g.fillRect(ox - 4, Y - z * .8, 545, z * 1.6) }
+      const z = fs(23); const lx0 = TALL ? 8 : 1060; let X = lx0, Y = TALL ? 780 : 880; g.font = `600 ${z}px ${FONT}`;
       for (const [n, s] of [['d', '水'], ['w', '白血球'], ['p', 'タンパク質'], ['g', '老廃物']]) {
-        const W = 66 + g.measureText(s).width; if (!TALL && X > ox && X + W > ox + 720) { X = ox; Y += z * 1.6 }
-        if (TALL && P > .5) { X = n === 'd' || n === 'w' ? 545 : window.EN ? 800 : 730; Y = n === 'd' || n === 'p' ? 50 : 122 } bit(n, X + 14, Y, n === 'w' ? 13 : 16, 1, 1, 1); g.font = `600 ${z}px ${FONT}`; g.fillStyle = '#162448'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, X + 38, Y + 1); if (TALL) Y += 72; else X += W
+        const W = 66 + g.measureText(s).width; if (!TALL && X > lx0 && X + W > lx0 + 720) { X = lx0; Y += z * 1.6 }
+        bit(n, X + 14, Y, n === 'w' ? 13 : 16, 1, 1, 1); g.font = `600 ${z}px ${FONT}`; g.fillStyle = '#162448'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, X + 38, Y + 1); if (TALL) Y += 72; else X += W
       }
-      lens(TALL ? 500 : LX, TALL ? 938 : LY, R, [tx, ty, 22], () => this.inside(t, S))
+      const k = TALL ? .74 : .77, SC0 = SC; g.save(); g.scale(k, k); SC *= k; lens((TALL ? 632 : 1400) / k, (TALL ? 1042 : 420) / k, R, [tx / k, ty / k, 22 * q / k], () => this.inside(t, S)); SC = SC0; g.restore()
     },
     // 集合リンパ管の小さな丸い虫眼鏡(形は動画の milkview と同じ)。押されると弁が開いて中身が次の部屋へ、ゆるんで管が広がる時に弁が閉じる
     milk(t, mx, my, mr) {
-      const [cx, cy, R0, K] = TALL ? [765, 262, 106, .46] : [205, 822, 146, .62], R = R0 / K, r = 74, L = 235, x0 = -R - 10, w = 2 * R + 20, cyy = x => 9 * Math.sin(x / 110), o = seg(P, .86, 1);
+      const [cx, cy, R0, K] = TALL ? [270, 548, 106, .46] : [SC < .4 ? 400 : 350, 730, 146, .62], R = R0 / K, r = 74, L = 235, x0 = -R - 10, w = 2 * R + 20, cyy = x => 9 * Math.sin(x / 110), o = seg(P, .86, 1);
       const T = MK + 2, c = Math.floor(T / 2.5), f = T - c * 2.5, loc = x => f - .25 * clamp((x - x0) / w), sq = x => { const u = loc(x); return seg(u, .1, .7) * (1 - seg(u, 1.3, 1.95)) * P }, op = x => { const u = loc(x); return seg(u, .1, .4) * (1 - seg(u, 1.35, 1.85)) };
       const off = -.5 * L - x0, X1 = x0 + off, rad = x => { let u = ((x - X1) / L) % 1; if (u < 0) u++; return r * (.80 + (.36 - .62 * sq(x)) * Math.sin(Math.PI * Math.min(1, u * 1.06)) ** .8) };
       g.save(); g.globalAlpha = o; g.scale(K, K);
@@ -92,8 +91,7 @@
         const go = op(0) * seg(sq(0), .1, .5); if (go > .02) { g.globalAlpha = o * go; const X = lerp(-85, -12, seg(loc(0), .2, 1.15)); arrow(X, cyy(X), X + 120, cyy(X + 120), '#0e7832', 13) } g.globalAlpha = o
       });
       g.restore(); g.globalAlpha = o; const on = op(0) > .5, st = on ? '弁が開き、先へ送る' : '弁が閉じ、もどらない', G1 = { z: 22, bg: '#0e7832', bd: '#fff' };
-      if (TALL) { tag(545, 374, '集合リンパ管', '#0e5c2c', { z: 24 }); tag(990, 434, 'ミルキングアクション', '#fff', { ...G1, al: 'r' }) }
-      else { tag(385, 742, '集合リンパ管', '#0e5c2c', { z: 24 }); tag(385, 792, 'ミルキングアクション', '#fff', G1); tag(385, 842, st, '#162448', { z: 22 }) } g.globalAlpha = 1
+      const sm = !TALL && SC < .4, X = TALL ? 392 : sm ? 600 : 545, dy = TALL ? 56 : Math.max(50, fs(22) * 1.66), Y = TALL ? 530 : sm ? 810 - dy : 836 - 2 * dy; tag(X, Y, '集合リンパ管', '#0e5c2c', { z: 24 }); tag(X, Y + dy, 'ミルキングアクション', '#fff', G1); if (!TALL && !sm) tag(X, Y + dy * 2, st, '#162448', { z: 22 }); g.globalAlpha = 1
     },
     inside(t) {
       const bg = g.createLinearGradient(0, -R, 0, R); bg.addColorStop(0, '#fbdcd8'); bg.addColorStop(1, '#f9e8e0'); g.fillStyle = bg; g.fillRect(-R, -R, 2 * R, 2 * R);
