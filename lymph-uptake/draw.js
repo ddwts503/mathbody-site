@@ -44,9 +44,9 @@ function arrow(x, y, x2, y2, c, w) {
 // 4つの点で決まる曲線の、u(0〜1)の所
 const cub = (P, u) => { const v = 1 - u, k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u]; return [0, 1].map(n => k[0] * P[0][n] + k[1] * P[1][n] + k[2] * P[2][n] + k[3] * P[3][n]) };
 // 細く長い、曲がった矢印。根もとほど細い。fade = 根もとほど薄く、ふちどりなし
-function curved(P, col, w, fade) {
+function curved(P, col, w, fade, ed = '#fff') {
   const L = [], R = [], c = P[3], N = 60, h = w * 1.9; let U = 1; while (U > .5 && Math.hypot(c[0] - cub(P, U)[0], c[1] - cub(P, U)[1]) < w * 4) U -= .01;
   const e = cub(P, U), dx = c[0] - e[0], dy = c[1] - e[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n;
   for (let i = 0; i <= N; i++) { const u = i / N * U, p = cub(P, u), q = cub(P, u + .005), m = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, k = w * lerp(.18, .5, i / N), X = -(q[1] - p[1]) / m * k, Y = (q[0] - p[0]) / m * k; L.push([p[0] + X, p[1] + Y]); R.push([p[0] - X, p[1] - Y]) }
-  const s = [...L, [e[0] + nx * h, e[1] + ny * h], c, [e[0] - nx * h, e[1] - ny * h], ...R.reverse()]; g.lineJoin = 'round'; if (fade) { const G = g.createLinearGradient(...P[0], ...c); G.addColorStop(0, col + '55'); G.addColorStop(1, col + 'dd'); poly(s, G) } else { poly(s, col, '#fff', Math.min(3, w * .5)); g.fillStyle = col; g.fill() }
+  const s = [...L, [e[0] + nx * h, e[1] + ny * h], c, [e[0] - nx * h, e[1] - ny * h], ...R.reverse()]; g.lineJoin = 'round'; if (fade) { const G = g.createLinearGradient(...P[0], ...c); G.addColorStop(0, col + '55'); G.addColorStop(1, col + 'dd'); poly(s, G) } else { poly(s, col, ed, Math.min(3, w * .5)); g.fillStyle = col; g.fill() }
 }

@@ -199,11 +199,12 @@ const CYC = 12, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6)) - seg(c, 7.
   // ---------------------------------------------------------------- 再吸収: 左が初期リンパ管、右が毛細血管。タンパク質などが取り込まれて減ると、余分な水分が毛細血管へ戻る
   const VK = 'pdgdpdwdpdgdpdpdgd', E = []; for (let i = 0; i < 54; i++) E.push({ k: VK[i % 18], i, st: 0, x: null, ph: rnd(0, 6), a: 1 });
   const osmo = {
+    m: 0,                                          // 閉じたままの間に、間質にたまったタンパク質など(0〜1)
     k: 1,                                          // 間質に残っているタンパク質などの割合(0〜1) = 膠質浸透圧の目安
     geo() { const c = Math.min(W / 2 - 96, 330); return { L: -c, C: c, r: 44 * (1 + .6 * S.o + .06 * S.c) * (1 - .12 * S.c), top: H * .2 } },
     put(p) { const c = Math.min(W / 2 - 96, 330); p.x = rnd(-c + 128, c - 66); p.y = rnd(H * .27, H - 70); p.st = 0; p.a = 0 },
     step(dt) {
-      const G = this.geo(), open = gapOf(S.o), sol = E.filter(p => p.k !== 'd'), left = sol.filter(p => p.st === 0).length / sol.length, water = E.filter(p => p.k === 'd' && p.st === 0).length; this.k = lerp(this.k, left, Math.min(1, dt * 2.2));
+      const G = this.geo(), open = gapOf(S.o), sol = E.filter(p => p.k !== 'd'), left = sol.filter(p => p.st === 0).length / sol.length, water = E.filter(p => p.k === 'd' && p.st === 0).length; this.k = lerp(this.k, left, Math.min(1, dt * 2.2)); this.m = clamp(this.m + dt * (S.c > .5 ? .15 : S.o > .3 ? -.5 : -.08));
       const rows = Math.max(3, Math.floor((H - G.top - 60) / 74)); let n = E.filter(p => p.st === 1).length;
       for (const p of E) {
         if (p.x === null) { this.put(p); p.a = 1 } p.a = Math.min(1, p.a + dt * 1.4);
@@ -223,7 +224,10 @@ const CYC = 12, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6)) - seg(c, 7.
       const G = this.geo(), o = S.o, w = gapOf(o), { L, C: cx, r, top } = G, bot = H + 30, slack = S.c; g.lineCap = g.lineJoin = 'round';
       // 毛細血管
       const bg = g.createLinearGradient(cx - 40, 0, cx + 40, 0); for (const [a, c] of [[0, '#f0a49c'], [.5, '#fbd0c8'], [1, '#ec9a92']]) bg.addColorStop(a, c); g.fillStyle = bg; g.fillRect(cx - 40, -20, 80, H + 40);
-      const M = Math.ceil(H / 78) + 2; for (let i = 0; i < M; i++) { const y = (i * 78 + t * 105) % (M * 78) - 78; ell(cx + 5 * Math.sin(i * 2.1), y, 27, 13, '#d8343c', '#8e1a26', 2, .5); ell(cx + 5 * Math.sin(i * 2.1), y, 13, 5, '#b8242e', null, 1, .5) }
+      const M = Math.ceil(H / 78) + 2; for (let i = 0; i < M; i++) { const y = (i * 78 + t * 105) % (M * 78) - 78; ell(cx + 5 * Math.sin(i * 2.1), y, 27, 13, '#d8343c', '#8e1a26', 2, .5); ell(cx + 5 * Math.sin(i * 2.1), y, 13, 5, '#b8242e', null, 1, .5);
+        // 血管内のタンパク質(大きさは間質・リンパ管の中と同じ)と、ところどころに白血球(顔は流れる方向)
+        const wy = i % 3 === 1, lx = cx + 8 * Math.sin(i * 1.7); if (wy) bit('w', lx, y + 39, size('w'), i, 1, t, Math.PI / 2);
+        for (const [n, [a, b]] of [[-25, 25], [0, 29], [25, 24], [-27, 49], [-4, 51], [20, 47]].entries()) { const x = cx + a + 2 * jit(i * 31 + n), Y = y + b + 2 * jit(i * 17 + n + 90) + 1.5 * Math.sin(t * 2 + n); if (!wy || Math.hypot(x - lx, Y - y - 39) > 24) spr('p' + (i + n) % 4, x, Y, size('p')) } }
       for (const sg of [-1, 1]) for (let y = -40, i = 0; y < bot; y += 92, i++) { line([[cx + sg * 42, y + 4], [cx + sg * 42, y + 88]], '#a8323c', 9); line([[cx + sg * 42, y + 4], [cx + sg * 42, y + 88]], '#e77f7c', 6); ell(cx + sg * 43, y + 46, 5, 15, NUC, NUCL, 1.2) }
       // 初期リンパ管(先端は閉じた袋)
       const wallX = y => r * Math.sqrt(1 - (1 - clamp((y - top) / 74)) ** 2), side = sg => { const c = []; for (let y = top; y <= bot; y += y < top + 20 ? 2 : 6) c.push([L + sg * wallX(y), y]); return c };
@@ -235,17 +239,21 @@ const CYC = 12, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6)) - seg(c, 7.
         for (const k of [3, 8, 13]) { const q = c[k], id = i * 7 + k + (sg > 0 ? 300 : 0), yb = q[1] + 14 * jit(id); tether([q[0] + sg * 5, q[1]], [L + sg * (r + 38 - 6 * slack) + 5 * Math.sin(yb / 60 + sg), yb], id, slack) }
       }
       for (const p of E) if (p.st < 2 || p.st === 3) bit(p.k, p.x, p.y, size(p.k) * (p.k === 'd' ? 1.1 : 1), p.i, p.a, t, Math.PI);
-      const back = seg(1 - this.k, .42, .66), mx = (L + cx) / 2;
-      for (const f of [.46, .75]) {                // リンパ管へ入る分は少ない: 毛細血管への矢印と同じ形で、面積は10分の1
-        const q = Math.sqrt(.1), y = top + 74 * Math.round((H * f - top) / 74), x = L + r - 14, D = cx - 14 - (mx + 24); inflow([[x + D * q, y - 18 * q], [x + (D - 46) * q, y - 26 * q], [x + 76 * q, y - 16 * q], [x, y]], 16 * q, w)
+      // 閉じたままだと、タンパク質などがたまっていく
+      if (this.m > 0) for (let i = 0, N = 77, a = L + r + 66, b = cx - 62; i < N; i++) { const q = clamp(this.m * (N + 6) - i, 0, 6) / 6; if (q > 0) { const k = 'pdpgpdp'[(i * 3 + (i / 7 | 0)) % 7]; bit(k, lerp(a, b, ((i * 5 % 11) + .5 + .42 * jit(i + 7)) / 11) + 5 * Math.sin(t * .8 + i), lerp(H * .29, H - 66, ((i * 5 % 7) + .5 + .42 * jit(i * 3 + 50)) / 7) + 5 * Math.cos(t * .6 + i * 2), size(k), i, q, t) } }
+      const back = seg(1 - this.k, .42, .66), mx = (L + cx) / 2, jam = seg(this.m, .45, .8);
+      for (const f of [.46, .75]) {                // リンパ管へ入る分は少ない: 細く長い黄色の矢印
+        if (w < .35) continue; const y = top + 74 * Math.round((H * f - top) / 74), x = L + r - 14, X = lerp(x, mx + 14, .6), P = [[X, y - 18], [lerp(X, x, .35), y - 20.4], [lerp(X, x, .7), y - 13.2], [x, y]];
+        g.save(); g.globalAlpha = seg(w, .35, .75); curved(P, '#ffd400', 4, 0, '#7a5200'); g.restore()
       }
       if (back > .02) { g.globalAlpha = back; for (const f of [.4, .66]) { const y = H * f; curved([[mx + 24, y + 22], [mx + 70, y + 30], [cx - 90, y + 20], [cx - 14, y + 4]], '#125cd6', 16) } g.globalAlpha = 1 }
+      if (jam > 0) { g.globalAlpha = jam; for (const f of [.4, .66]) { const y = H * f; curved([[mx + 64, y + 20], [mx + 100, y + 25], [cx - 130, y + 20], [cx - 76, y + 9]], '#125cd6', 5) } tag(cx + 84, H * .5 + 14, '水分が戻りにくい', FLOW, { z: 22, al: 'r' }); g.globalAlpha = 1 }
       tag(L, top - 34, '初期リンパ管', GRN, { z: 22, al: 'c' }); tag(cx, W < 800 ? 84 : 26, '毛細血管', RED, { z: 22, al: 'c' });
       if (back > .3) { g.globalAlpha = seg(back, .3, .8); tag(cx + 84, H * .5 + 14, '水分が再吸収', FLOW, { z: 22, al: 'r' }); g.globalAlpha = 1 }
       // 膠質浸透圧の目盛り: 血管内は変わらず、間質液だけ下がるので、差が大きくなる
-      const z = fs(20), bw = 170, x0 = mx - 44, v = .12 + .5 * clamp(this.k), V = .88, ya = 26 + z * 1.75, yb = ya + z * 1.45; tag(mx + 8, 24, '膠質浸透圧', INK, { z: 20, al: 'c' });
+      const z = fs(20), bw = 170, x0 = mx - 44, v = .12 + .5 * clamp(this.k) + .19 * this.m, V = .88, ya = 26 + z * 1.75, yb = ya + z * 1.45; tag(mx + 8, 24, '膠質浸透圧', INK, { z: 20, al: 'c' });
       for (const [y, q, s, c, d] of [[ya, V, '血管内', '#e0605c', RED], [yb, v, '間質液', '#9a6cc8', '#6a3a9c']]) { g.beginPath(); g.roundRect(x0, y - 9, bw, 18, 9); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = d; g.lineWidth = 2; g.stroke(); g.beginPath(); g.roundRect(x0 + 3, y - 6, (bw - 6) * q, 12, 6); g.fillStyle = c; g.fill(); g.font = `700 ${z}px ${FONT}`; g.fillStyle = d; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(s, x0 - 8, y + 1) }
-      const xa = x0 + 3 + (bw - 6) * v, xb = x0 + 3 + (bw - 6) * V, yd = yb + z * .95; line([[xa, yb + 2], [xa, yd + 5]], INK, 2); line([[xb, ya + 4], [xb, yd + 5]], INK, 2); line([[xa, yd], [xb, yd]], INK, 3); tag((xa + xb) / 2, yd + z * 1.05, this.k < .6 ? '差が大きい' : '差', INK, { z: 20, al: 'c' })
+      const xa = x0 + 3 + (bw - 6) * v, xb = x0 + 3 + (bw - 6) * V, yd = yb + z * .95; line([[xa, yb + 2], [xa, yd + 5]], INK, 2); line([[xb, ya + 4], [xb, yd + 5]], INK, 2); line([[xa, yd], [xb, yd]], INK, 3); tag((xa + xb) / 2, yd + z * 1.05, this.m > .5 ? '差が小さい' : this.k < .6 ? '差が大きい' : '差', INK, { z: 20, al: 'c' })
     }
   };
 
@@ -272,7 +280,7 @@ const CYC = 12, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6)) - seg(c, 7.
     S.o = Math.max(0, S.z); S.c = Math.max(0, -S.z); if (S.on) $('rng').value = 100 * S.z; if (!cv.clientWidth || !cv.clientHeight) return; const L = panes(); for (const p of L) { enter(p, L); p.v.step(dt) }
   }
   function paint() {
-    if (S.tab === 3) { const s = '声の解説つき。2分42秒'; if (s !== said) $('say').textContent = said = s; return }
+    if (S.tab === 3) { const s = '声の解説つき。2分57秒'; if (s !== said) $('say').textContent = said = s; return }
     const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
     g = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fbe3dc'; g.fillRect(0, 0, w, h); const L = panes();
     for (const p of L) {
