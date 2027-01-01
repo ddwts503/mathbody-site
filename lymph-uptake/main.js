@@ -7,7 +7,7 @@
   const S = { tab: 0, on: true, man: 0, z: 0, o: 0, c: 0, clock: .2 };
   let t = 0, W = 0, H = 0;                         // W・H は、いまの画面を図の単位で測った広さ(まん中が x = 0)
   const gapOf = o => seg(o, .22, 1), lap = o => 1 - seg(o, 0, .3);      // すき間の開き、ふちの重なり
-const CYC = 12, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6)) - seg(c, 7.8, 8.8) * (1 - seg(c, 10.2, 11.2));      // 1回12秒: 引っ張る → ふだん → つぶす → ふだん
+const CYC = 10, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6));      // 自動の動きは 引っ張る → ふだん だけ。縦の力(つぶす)は、つまみを動かしたときだけ
   const wide = () => 1 + .8 * S.o + .06 * S.c, SLACK = '#4d566b';
   const KD = 'dpdgdpdgw', size = k => (k === 'w' ? 12 : 16) * (LWK < 1 ? .62 : 1);
   const between = (A, B) => [...A, ...[...B].reverse()];
@@ -291,7 +291,7 @@ const CYC = 12, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6)) - seg(c, 7.
     const s = say(); if (s !== said) $('say').textContent = said = s
   }
   const sync = () => { const mv = $('mov'); if (mv) { mv.hidden = S.tab !== 3; cv.hidden = $('copy').hidden = !mv.hidden; $('bar').hidden = !mv.hidden; if (mv.hidden) mv.pause() } $('go').setAttribute('aria-pressed', S.on); $('go').textContent = S.on ? '止める' : '動かす'; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', +b.dataset.t === S.tab)) };
-  $('go').onclick = () => { S.on = !S.on; if (S.on) S.clock = S.z > .5 ? 2.4 : S.z < -.5 ? 8.8 : .4; else S.man = S.z; sync() };
+  $('go').onclick = () => { S.on = !S.on; if (S.on) S.clock = S.z > .5 ? 2.4 : S.z < -.5 ? 8.4 : .4; else S.man = S.z; sync() };
   $('rng').oninput = e => { S.on = false; S.man = Math.abs(e.target.value) < 8 ? 0 : e.target.value / 100; sync() };
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab = +b.dataset.t; sync() });
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { S.on = false; S.man = S.z = 1 }
