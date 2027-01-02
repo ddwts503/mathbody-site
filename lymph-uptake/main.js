@@ -124,7 +124,7 @@ const CYC = 10, cycle = c => seg(c, 1, 2.4) * (1 - seg(c, 5.2, 6.6));      // �
       if (big) return;
       if (o > .02) for (const sg of [-1, 1]) for (const y of [H * .15, H * .8]) { g.globalAlpha = seg(o, .02, .3); const x = R0 * 1.8 + 72; arrow(sg * x, y, sg * lerp(x, Math.min(x + 150, W / 2 - 8), .35 + .65 * o), y, PULL, 14); g.globalAlpha = 1 }
       if (S.c > .3) tag(0, TOP - 40, '上から押されて、つぶれる', SLACK, { z: 22, al: 'c' }); else measure(0, TOP - 22, rad(300), o > .5 ? GRN : INK, times(o));      // 正面の図では、縦の力は画面の奥向き。矢印は輪切りに描く
-      const nar = W < 800, lx = nar ? W / 2 - 8 : 250, al = nar ? 'r' : 'l', B = G.filter(s => s.ver && s.u > 0 && s.c[1] > H * .4).sort((a, b) => a.c[1] - b.c[1])[0];
+      const nar = W < 516 + 17.6 * fs(22), lx = nar ? W / 2 - 8 : 250, al = nar ? 'r' : 'l', B = G.filter(s => s.ver && s.u > 0 && s.c[1] > H * .4).sort((a, b) => a.c[1] - b.c[1])[0];
       if (B) { const y = B.M[0][1] - 40; leader(B.M[0], [nar ? lx - 90 : lx + 4, y], RED); tag(lx, y, 'ボタン結合', RED, { z: 22, al }) }
       { const y0 = H * .55, F = T.filter(([e]) => e.n < 0).sort((p, q) => Math.abs(p[1][1] - y0) - Math.abs(q[1][1] - y0))[0], a = [lerp(F[1][0], F[2][0], .8), lerp(F[1][1], F[2][1], .8)], y = y0 + 34; leader(a, [nar ? -W / 2 + 80 : -254, y], FIL); tag(nar ? -W / 2 + 8 : -250, y, '繋留フィラメント', FIL, { z: 22, al: nar ? 'l' : 'r' }) }
       if (w > .35) { const s = G.filter(s => s.ver && s.u < -.1 && s.c[1] > H * .24)[0]; if (s) { g.globalAlpha = seg(w, .35, .7); const y = s.c[1] - 16; leader(s.c, [nar ? -W / 2 + 60 : -254, y], FLOW); tag(nar ? -W / 2 + 8 : -250, y, 'すき間', FLOW, { z: 22, al: nar ? 'l' : 'r' }); g.globalAlpha = 1 } }
